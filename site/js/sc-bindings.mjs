@@ -213,10 +213,12 @@ function parseProduct(product) {
 /**
  * Parse an actionmaps.xml / exported layout. Never throws: problems end up in `warnings`.
  * @returns {{profileName: string|null, devices: object[], bindings: Object<string, object[]>,
- *   unknownActions: string[], warnings: string[]}}
+ *   unknownActions: string[], warnings: string[], cleared: string[], inverts: Object<string, boolean>}}
+ * `cleared` lists what the pilot unbound ("js:pitch"), so a game default is not put back; `inverts` holds the
+ * per-axis Invert settings ("joystick:1:pitch"), which also apply to defaults the file does not list.
  */
 export function parseActionmaps(xmlText) {
-  const out = { profileName: null, devices: [], bindings: {}, unknownActions: [], warnings: [] };
+  const out = { profileName: null, devices: [], bindings: {}, unknownActions: [], warnings: [], cleared: [], inverts: {} };
   const w = out.warnings;
   try {
     if (typeof xmlText !== 'string' || !xmlText.trim()) { w.push('No XML text given.'); return out; }
@@ -264,7 +266,11 @@ export function parseActionmaps(xmlText) {
         const [app, sign = 1] = target;
         for (const r of findAll(action, 'rebind')) {
           const b = parseInput(r.attrs.input, r.attrs.device, w);
-          if (!b) continue;
+          if (!b) {
+            const c = /^(js|gp|kb|mo)\d+_\s*$/i.exec(r.attrs.input ?? '');
+            if (c && !out.cleared.includes(`${lc(c[1])}:${app}`)) out.cleared.push(`${lc(c[1])}:${app}`);
+            continue;
+          }
           b.sign = sign;
           if (b.kind === 'axis') {
             const types = b.type === 'mouse' ? ['mouse', 'keyboard'] : [b.type];
@@ -277,6 +283,7 @@ export function parseActionmaps(xmlText) {
       }
     }
     out.unknownActions = [...unknown];
+    out.inverts = Object.fromEntries(inverts);
   } catch (e) {
     w.push(`Could not read bindings: ${e?.message ?? e}`);
   }
