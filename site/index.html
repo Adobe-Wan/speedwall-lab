@@ -61,7 +61,9 @@ html, body { height: 100%; }
 body { background: var(--bg); color: var(--fg); font: var(--vg-weight-regular) var(--vg-text-sm)/var(--vg-leading-sm) var(--font-ui); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 a { color: var(--accent-text); text-underline-offset: 2px; }
 code { font: .9em var(--font-data); color: var(--fg-2); }
-.app { max-width: 1320px; margin: 0 auto; padding: var(--vg-space-4) var(--vg-space-5) var(--vg-space-8); display: grid; gap: var(--vg-space-4); }
+.app > * { min-width: 0; }
+footer { overflow-wrap: anywhere; }
+.app { max-width: 1320px; margin: 0 auto; padding: var(--vg-space-4) var(--vg-space-5) var(--vg-space-8); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--vg-space-4); }
 
 /* ── header ── */
 header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 2px 0 4px; }
@@ -410,7 +412,7 @@ body.flying .view { height: calc(100vh - 330px); min-height: 300px; }
 #hud { z-index: 1; }
 
 /* ── footer ── */
-footer { color: var(--muted); font-size: var(--vg-text-xs); line-height: var(--vg-leading-xs); border-top: 1px solid var(--line); padding-top: var(--vg-space-4); display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--vg-space-1) var(--vg-space-8); }
+footer { color: var(--muted); font-size: var(--vg-text-xs); line-height: var(--vg-leading-xs); border-top: 1px solid var(--line); padding-top: var(--vg-space-4); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: var(--vg-space-1) var(--vg-space-8); }
 footer p { margin: 0 0 var(--vg-space-2); max-width: 75ch; }
 .howto { margin: 0; color: var(--fg); font-size: var(--vg-text-sm); line-height: var(--vg-leading-sm); background: var(--glass); border: 1px solid var(--line-2); padding: var(--vg-space-3) var(--vg-space-4); }
 footer strong { color: var(--fg); }
@@ -476,7 +478,9 @@ footer a { color: var(--fg-2) !important; }
   .vt .num, .vt.key .num { font-size: var(--vg-text-md); line-height: var(--vg-leading-md); }
   .vt .tank, .vt .roombar, .vt .dodgebar, .vt small.vt-sub { display: none; }
   .vt .chip { margin-top: 0; }
-  .dock { position: sticky; bottom: 0; z-index: 6; background: var(--panel); grid-template-columns: auto auto 1fr; }
+  .dock { position: sticky; bottom: 0; z-index: 6; background: var(--panel); grid-template-columns: auto minmax(0, 1fr); }
+  .dock-btns { grid-column: 1 / -1; }
+  .vsub { display: none; }
   #pad { width: 110px; height: 110px; } #thr { height: 110px; }
   header .sub { display: none; }
 }
@@ -547,7 +551,7 @@ footer a { color: var(--fg-2) !important; }
 <body>
 
 
-<div class="app">
+<main class="app">
   <header>
     <div class="brand">
       <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><ellipse cx="14" cy="16" rx="12" ry="11" fill="none" stroke="#f2a33a" stroke-width="2.6"/><circle cx="14" cy="16" r="5.5" fill="none" stroke="#5aa9e6" stroke-width="1.6" opacity=".8"/><circle cx="22" cy="16" r="3.3" fill="#7ef0c8"/></svg></span>
@@ -661,13 +665,13 @@ footer a { color: var(--fg-2) !important; }
     <button id="run-stop" class="small">Stop</button>
   </div>
   <p class="lesson-note" id="lesson-note" role="status"><strong>Start Here.</strong> The Amber Egg is the <span class="term" data-term="wall" tabindex="0">speed wall</span> with <span class="term" data-term="boost" tabindex="0">boost</span>: 520 m/s forward, 394 sideways, 268 back. The Blue Ball is <span class="term" data-term="scm" tabindex="0">SCM</span>: 225 m/s every way. Pick a lesson from the list, or just fly.</p>
-  <div class="legend" aria-hidden="true"><span class="lg-ring"><b>White Ring (Sideways Room):</b> the sideways speed you can still add; it thins and reddens as Dodge Potential collapses</span><span class="lg-tvi"><b>TVI:</b> the circle with wings: where you are really going</span><span class="lg-path"><b>Violet Thread:</b> your path over the last 8 s (drawn wider and shorter)</span><span class="lg-edge" id="lg-edge" hidden><b>Green Arrow:</b> the TVI is off the screen, that way</span><span class="lg-chaser" id="lg-chaser" hidden><b>Red Marker:</b> the pretend chaser, 520 m/s along your starting line</span>
+  <div class="legend" aria-hidden="true"><span class="lg-ring"><b>White Ring (Sideways Room):</b> the sideways speed you can still add. It turns thin and red as Dodge Potential drops</span><span class="lg-tvi"><b>TVI:</b> the winged circle, where you are really going</span><span class="lg-path"><b>Violet Thread:</b> your path over the last 8 s (not to scale)</span><span class="lg-edge" id="lg-edge" hidden><b>Green Arrow:</b> points to the TVI when it is off screen</span><span class="lg-chaser" id="lg-chaser" hidden><b>Red Marker:</b> the pretend chaser, flying your starting line at 520 m/s</span>
   </div>
   </div>
   <section class="maneuvers" id="lessons" aria-labelledby="lessons-h">
         <div class="lessons-head"><h2 id="lessons-h">Lessons</h2><span id="lessons-count" class="chip" hidden></span><button id="first-show" class="small quiet" hidden>Show First Flight</button><p class="lessons-how">Take them in order. The ship flies while you watch; move any flight control to take over.</p></div>
         <h3>The Speed Wall: SCM vs Boost</h3>
-        <p class="lessons-how"><span class="term" data-term="scm" tabindex="0">SCM</span> against <span class="term" data-term="boost" tabindex="0">boost</span>: from a stop, at the limit, in a turn.</p>
+        <p class="lessons-how"><span class="term" data-term="scm" tabindex="0">SCM</span> compared with <span class="term" data-term="boost" tabindex="0">boost</span>: from a stop, at the limit and in a turn.</p>
         <div class="mgrid pairs">
           <div class="pair-h">From a Stop</div>
           <button data-preset="scm-strafe" class="scm">Strafe From a Stop in SCM<small>How far sideways without boost?</small></button>
@@ -680,38 +684,38 @@ footer a { color: var(--fg-2) !important; }
           <button data-preset="turn-cost" class="boost">Turn 90° With Boost<small>Same turn at 520 m/s: watch the speed.</small></button>
         </div>
         <h3>At the Nose: What Top Speed Costs</h3>
-        <p class="lessons-how">Boost is big only along <span class="term" data-term="nose" tabindex="0">the nose</span>: the closer to 520 you fly, the less push is left.</p>
+        <p class="lessons-how">Boost helps most along <span class="term" data-term="nose" tabindex="0">the nose</span>. The closer you fly to 520 m/s, the less sideways push you have left.</p>
         <div class="mgrid">
           <button data-preset="dodge-nose">Strafe at Top Speed<small>How much sideways room is left at 520?</small></button>
-          <button data-preset="dodge-mid">Strafe From Mid-Egg<small>Slower, mid-egg: how much more room?</small></button>
-          <button data-preset="letoff">Ease Off to Make Room<small>Ease off forward: what room do you buy?</small></button>
+          <button data-preset="dodge-mid">Strafe From Mid-Egg<small>How much more room do you get when slower?</small></button>
+          <button data-preset="letoff">Ease Off to Make Room<small>How much room do you gain by easing off?</small></button>
           <button data-preset="flip-burn">Flip and Burn<small>The fastest way to lose speed.</small></button>
         </div>
         <h3>Evading at the Speed Wall</h3>
-        <p class="lessons-how">Speed along your line is your defense; anything off the nose costs some. A chaser starts 550 m behind at 520 m/s and flies straight, without steering. Watch the gap.</p>
+        <p class="lessons-how">Speed along your line is your defense, and any push off the nose costs some of it. A chaser starts 550 m behind and flies straight at 520 m/s. Watch the gap.</p>
         <div class="mgrid">
-          <button data-preset="flee-wall">Flee: Hold the Wall<small>Dodge gently and keep the chaser back?</small></button>
-          <button data-preset="flee-ease">Flee: Ease Off Forward<small>Same corkscrew, forward released: who gains?</small></button>
-          <button data-preset="flee-tvi">Flee: TVI Far Out<small>More dodge: what does the chaser gain?</small></button>
+          <button data-preset="flee-wall">Flee: Hold the Wall<small>Can you dodge gently and stay ahead?</small></button>
+          <button data-preset="flee-ease">Flee: Ease Off Forward<small>Same corkscrew, no forward throttle: who gains?</small></button>
+          <button data-preset="flee-tvi">Flee: TVI Far Out<small>If you dodge harder, what does the chaser gain?</small></button>
           <button data-preset="ck-escape">Escape Corkscrew<small>Full up-stick at the wall: what does it cost?</small></button>
         </div>
         <h3>Fighting Fundamentals</h3>
-        <p class="lessons-how">Distance management with boost held, as fights are flown. The enemy is a Gladius on your limits (G, egg, turn rates), nose on you unless it runs. Effective range by target size (pilot guideline, not measured): <span class="ranges">Arrow 300–400 m · Gladius 500–600 m · Hornet 700–800 m · past 1,000 m: tap shields only</span></p>
+        <p class="lessons-how">Practice managing distance with boost held, as in a real fight. The enemy is a Gladius with the same limits as yours, and it keeps its nose on you unless it runs. Effective range by target size (a pilot guideline, not measured): <span class="ranges">Arrow 300–400 m · Gladius 500–600 m · Hornet 700–800 m · past 1,000 m: tap shields only</span></p>
         <div class="mgrid">
           <button data-preset="delta-read">Read the Closing Speed<small>Is the range shrinking, and how fast?</small></button>
           <button data-preset="aim-pitch">Aim With Pitch, Not Yaw<small>Target 60° off: roll and pitch, or yaw?</small></button>
-          <button data-preset="pole-drill">The Pole Drill<small>Circle at 100 m, nose on: how fast?</small></button>
-          <button data-preset="binary-circle">Close Distance: Binary Circle<small>Half forward, quarter down: circle or fly through?</small></button>
-          <button data-preset="ck-approach">Corkscrew to Approach<small>Helix toward a target: what closing does it cost?</small></button>
-          <button data-preset="rate-basics">Why Turn Rate Wins Up Close<small>Enemy strafing across at 100 m: can you keep up?</small></button>
-                    <button data-preset="ck-shoot">Corkscrew While Shooting Ahead<small>Corkscrew and keep a target steady on screen?</small></button>
+          <button data-preset="pole-drill">The Pole Drill<small>How fast can you circle a target at 100 m?</small></button>
+          <button data-preset="binary-circle">Close Distance: Binary Circle<small>Do you circle the target or fly past it?</small></button>
+          <button data-preset="ck-approach">Corkscrew to Approach<small>How much closing speed does it cost?</small></button>
+          <button data-preset="rate-basics">Why Turn Rate Wins Up Close<small>Can you track an enemy strafing past at 100 m?</small></button>
+                    <button data-preset="ck-shoot">Corkscrew While Shooting Ahead<small>Can you keep the target steady on screen?</small></button>
         </div>
       </section>
   <p class="sr" aria-live="polite" id="live"></p>
 
   <div class="deck">
     <h3 class="eyebrow deck-h">On-Screen Controls</h3>
-    <div class="dock" id="dock" aria-label="Flight controls">
+    <div class="dock" id="dock" role="group" aria-label="Flight controls">
       <div class="throttle">
         <span class="ctl-label">Fwd</span>
         <div class="thr-track" id="thr-track"><input type="range" id="thr" min="-100" max="100" step="1" value="0" aria-label="Throttle, forward and back. Snaps to zero near the middle."></div>
@@ -727,8 +731,8 @@ footer a { color: var(--fg-2) !important; }
       <div class="dock-btns">
         <button id="boost" aria-pressed="false">Hold to Boost <kbd class="hint" data-hint="boost">L Shift</kbd></button>
         <div class="roll-pair">
-          <button id="roll-l" aria-label="Hold to roll left">⟲ Roll <kbd class="hint" data-hint="rollLeft">Q</kbd></button>
-          <button id="roll-r" aria-label="Hold to roll right">Roll ⟳ <kbd class="hint" data-hint="rollRight">E</kbd></button>
+          <button id="roll-l"><span aria-hidden="true">⟲</span> Roll <span class="sr">left, hold</span> <kbd class="hint" data-hint="rollLeft">Q</kbd></button>
+          <button id="roll-r">Roll <span class="sr">right, hold</span> <span aria-hidden="true">⟳</span> <kbd class="hint" data-hint="rollRight">E</kbd></button>
         </div>
         <label class="tog"><input type="checkbox" id="boost-lock"> Lock Boost</label>
       </div>
@@ -767,7 +771,7 @@ footer a { color: var(--fg-2) !important; }
     <p>Measurements: AdobeWan, in-game tests (Oct 2026). Original directional-G research: <a href="https://www.spviewer.eu/" style="color:var(--muted)">SC Ships Performances Viewer</a> by Olakeen, used with permission.</p>
     <p>This is an unofficial Star Citizen fan project, not affiliated with the Cloud Imperium group of companies. Star Citizen® is a registered trademark of Cloud Imperium Rights LLC. The ship model is derived from a third-party mesh and used for this non-profit educational project only; see <a href="https://github.com/Adobe-Wan/speedwall-lab/blob/main/NOTICE.md" style="color:var(--muted)">NOTICE</a>.</p>
   </footer>
-</div>
+</main>
 
 <script type="module">
 import { Renderer, Camera, Transform, Program, Mesh, Geometry, Orbit, Vec3 } from './vendor/ogl.mjs';
@@ -1251,8 +1255,8 @@ const PRESETS = {
                   label: 'Arithmetic', game: () => `the helix costs 520 × (1 − cos TVI) along the line: ${(CHASE.speed * (1 - Math.cos(run.tvi * RAD))).toFixed(1)} m/s; the deeper Corkscrew While Shooting Ahead (TVI ~13°) costs ${(CHASE.speed * (1 - Math.cos(13 * RAD))).toFixed(0)}` }, start: { vx: 520, boost: true }, go: 0,
                   target: () => ({ at: [CHASE.range, 0, 0], v: [CHASE.speed, 0, 0], nose: 'track', plane: 'xy' }),   // CHASE is defined with the loop, below
                   do: 'The Flee: Hold the Wall helix flown at a target 550 m ahead holding 520 m/s: full forward, half up, one gradual roll, boost held.',
-                  see: 'Your speed stays on the wall, so the helix costs about 1 m/s of closing (arithmetic on the simulated velocity): the TVI circles the crosshair inside 4°, the target stays centerd. Against an equal-speed target the range holds.',
-                  more: 'The mirror of Flee: Hold the Wall: you are the chaser, against CHASE\'s 550 m and 520 m/s. Speed along the line is v·cos(TVI); at the wall the side push is ~3 G, so the TVI stays inside 4° and the cost under 1 m/s once the helix forms (about 2 m/s averaged over the first 10 s). The nose rule keeps the target centerd. Not modelled: whether the helix makes you harder to hit, or the target\'s evasion (two-pilot).',
+                  see: 'Your speed stays on the wall, so the helix costs about 1 m/s of closing (arithmetic on the simulated velocity): the TVI circles the crosshair inside 4°, the target stays centered. Against an equal-speed target the range holds.',
+                  more: 'The mirror of Flee: Hold the Wall: you are the chaser, against CHASE\'s 550 m and 520 m/s. Speed along the line is v·cos(TVI); at the wall the side push is ~3 G, so the TVI stays inside 4° and the cost under 1 m/s once the helix forms (about 2 m/s averaged over the first 10 s). The nose rule keeps the target centered. Not modelled: whether the helix makes you harder to hit, or the target\'s evasion (two-pilot).',
                   steps: SHALLOW(1) },
   'rate-basics': { title: 'Why Turn Rate Wins Up Close', plain: 'With boost held, pull the nose onto a target below you and follow it as it crosses ahead. ({boost}, pitch with the mouse.)', takeaway: `Inside about ${Math.round(OUTRATE.pitch)} m an enemy strafing across at ${ENGAGE.crossing} m/s, nose on you, turns faster than your boosted nose can pitch (arithmetic, v/ω).`, try: 'hold {boost} and pitch to follow the target as it crosses ahead.', result: { at: 5, sim: () => (run.noseOn == null ? 'the nose never caught the target' : `nose on at ${run.noseOn.toFixed(2)} s (${Math.round(run.rOn)} m), then up to ${Math.round(run.lagMax)}° behind at ${Math.round(run.rLag)} m`),
                   label: 'Arithmetic', game: () => `a ${ENGAGE.crossing} m/s target outruns your boosted pitch (81.6 °/s) inside ${Math.round(OUTRATE.pitch)} m and your boosted yaw (62.7 °/s) inside ${Math.round(OUTRATE.yaw)} m (v/ω)` }, start: { vx: 0, boost: true }, go: 0,
@@ -1373,7 +1377,7 @@ document.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => {
   dodge = p.dodge ? { t: 0, dist: 0 } : null;
   run = { t: 0, min: Infinity, peakG: 0, tvi: 0, rel: null, shown: false, chase: !!p.chase, rMin: Infinity, rMax: 0, tMin: 0, cloMax: -Infinity, offMax: 0, noseOn: null, rOn: 0, lagMax: 0, rLag: 0, rollEnd: null, turns: 0, st: 0 }; chase.range = CHASE.range; chase.y0 = S.x[1]; chase.z0 = S.x[2];
   startTarget(p);
-  $('run-name').textContent = p.title; $('run-result').textContent = ''; $('run-end').textContent = ''; $('runbar').hidden = false;
+  $('run-stop').textContent = 'Stop'; $('run-name').textContent = p.title; $('run-result').textContent = ''; $('run-end').textContent = ''; $('runbar').hidden = false;
   // what to look for, next to the views; the full See line is under them
   $('run-msg').hidden = false; $('run-msg').innerHTML = `<b>Watch:</b> ${escHtml(watchFor(p.see))} <span class="do-exact">Move any flight control to take over.</span>`;
   setNote(lessonHtml(p));
@@ -1688,7 +1692,7 @@ const egg = !hasWebGL ? stubView : (() => {
   function place(el, p) { v3.set(...p); camera.project(v3); const w = canvas.parentElement.clientWidth, h = canvas.parentElement.clientHeight;
     const on = v3.z < 1 && v3.z > -1; el.hidden = !on; if (on) { const half = el.textContent.length * 3.6 + 10; el.style.left = `${Math.max(half, Math.min(w - half, (v3.x + 1) / 2 * w))}px`; el.style.top = `${(1 - v3.y) / 2 * h}px`; } }
 
-  // Chase cam: the orbit target rides on the middle of the dodge-room ring (centerd on the nose axis at your forward
+  // Chase cam: the orbit target rides on the middle of the dodge-room ring (centered on the nose axis at your forward
   // speed), and the distance is chosen so the whole ring and the wall ahead stay in frame, so the ship is always
   // seen against its limits: tight at the nose, wide mid-egg. You can still orbit it with the mouse.
   let follow = false, chaseD = 600, autoChase = false, prevMode = '34'; const HOME_T = [130, 0, 0];
@@ -2173,7 +2177,7 @@ function caption(d) {
   if (Math.abs(S.roll || 0) > 1 && d.speed > 5) return (script && maneuver ? '' : 'Rolling: your sideways drift spins around the nose. ') +
     `Rolling ${Math.round(Math.abs(S.roll))} °/s · ${Math.round(d.side)} m/s sideways at ${Math.round(d.speed)} m/s · ${d.g.toFixed(1)} G.`;
   if (d.speed < 5) return d.boost ? 'Stopped, boosting: you can reach 520 m/s forward or 394 m/s sideways.'
-    : script ? 'Stopped, no boost: you can reach 225 m/s in any direction (Blue Ball).' : 'The ship sits where its velocity is: stopped is the middle, farther out is faster. The Blue Ball is your limit now, the Amber Egg with boost.';
+    : script ? 'Stopped, no boost: you can reach 225 m/s in any direction (Blue Ball).' : 'Your ship\'s place in the egg shows its speed: stopped in the middle, faster toward the edge. The Blue Ball is your limit now; hold boost and it\'s the Amber Egg.';
   if (d.fwd < -5) return `Flying backwards at ${Math.round(-d.fwd)} m/s. The egg is shortest at the tail: ${d.boost ? 268 : 225} m/s.`;
   if (d.pinned && !d.boost && d.speed > 230) return 'Boost released: the flight computer is bleeding your speed back down to 225.';
   if (d.pinned && d.boost && d.fwd > 500) return `Top forward speed (${Math.round(d.fwd)} m/s): only ${Math.round(d.roomLeft)} m/s of sideways room left.`;
@@ -2256,7 +2260,7 @@ function frame(now) {
     run.t = script.t - go;                                    // seconds into the maneuver itself (negative while building speed)
     if (on) { run.min = Math.min(run.min, d.speed); run.peakG = Math.max(run.peakG, d.g); run.tvi = d.tviDeg; if (run.rel == null && d.speed <= gladius.scm.speedCap + 1) run.rel = run.t; }
     $('run-prog').style.width = `${Math.max(0, Math.min(100, script.t / (go + R.at) * 100))}%`;
-    if (!run.shown && run.t >= R.at) { run.shown = true; $('run-msg').hidden = true;
+    if (!run.shown && run.t >= R.at) { run.shown = true; $('run-stop').textContent = 'Close'; $('run-msg').hidden = true;
       // the fixture ids stay in Details and Sources; the result line shows the number in plain words
       const gameTxt = typeof R.game === 'function' ? R.game() : R.game, game = String(gameTxt).replace(/\s*\([a-z0-9_, ]+\)$/i, '');
       $('run-result').innerHTML = `<span class="rr${run.chase ? ' lead' : ''}"><b>Simulator</b> ${escHtml(R.sim())}</span><span class="rr" title="${escHtml(gameTxt)}"><b>${R.label || 'In Game'}</b> ${escHtml(game)}</span>`;
@@ -2274,7 +2278,7 @@ function frame(now) {
       roll: S.roll || 0, pitch: S.pitch || 0, yaw: S.yaw || 0, anchorRollDps: anchorRoll(d), tviDeg: d.speed >= 3 ? d.tviDeg : null, maneuver: script && maneuver ? PRESETS[maneuver].title : '' }); $('cap-pilot').textContent = $('v-pilot').classList.contains('third') ? (d.speed < 3 ? 'Stopped: the space dust hangs still around your ship.' : `Behind your ship: the dust streams past at ${Math.round(d.speed)} m/s, ${Math.round(d.tviDeg)}° off your nose.`) : d.speed < 3 ? 'Stopped: the space dust hangs still. Move and it streams away from where you\'re heading.' : `The dust streams out of the TVI (circle with wings), ${Math.round(d.tviDeg)}° off your nose: that's where you're really going.`; }
   if (visible('slice')) { drawSlice($('slice-big'), S, d, true); 
     // the egg beside it already says what is happening; at rest this one says how to read the slice
-    if (visible('egg')) { const c = $('cap-slice'), t = !script && d.speed < 5 ? 'The same limits from above, nose up the screen: how far you can go sideways at each forward speed.' : ''; if (c._t !== t) { c._t = t; c._live = null; c.textContent = t; c.dataset.empty = String(!t); } }
+    if (visible('egg')) { const c = $('cap-slice'), t = !script && d.speed < 5 ? 'The same limits from above, with the nose pointing up. The wider the shape, the faster you can go sideways.' : ''; if (c._t !== t) { c._t = t; c._live = null; c.textContent = t; c.dataset.empty = String(!t); } }
     else { $('cap-slice')._t = null; teach($('cap-slice'), d); } }
   roT += dt; if (roT > 0.08) { roT = 0;
     $('r-speed').textContent = Math.round(d.speed); $('r-fwd').textContent = Math.round(d.fwd); $('r-side').textContent = Math.round(d.side);

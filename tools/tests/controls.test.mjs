@@ -126,17 +126,17 @@ describe("stepPrompt", () => {
     expect(stepPrompt(step("strafeUp"), kinds("keyboard")).tip).toBe("Default: Space.");
   });
   it("joystick / HOTAS: key or button, or an axis", () => {
-    expect(stepPrompt(step("strafeUp"), kinds("keyboard", "stick")).text).toBe("Press a key or button, or move a stick or pedal.");
+    expect(stepPrompt(step("strafeUp"), kinds("keyboard", "stick")).text).toBe("Move a stick or pedal, or press a key or button.");
     expect(stepPrompt(step("boost"), kinds("keyboard", "stick")).text).toBe("Press a key or button.");
   });
   it("gamepad: buttons, triggers and sticks", () => {
     const p = stepPrompt(step("pitchUp"), kinds("gamepad"));
-    expect(p.text).toBe("Press a button or trigger, or move a stick.");
+    expect(p.text).toBe("Move a stick, or press a button or trigger.");
     expect(p.tip).toContain("right stick");
   });
   it("pedals: the yaw steps ask for a pedal", () => {
-    expect(stepPrompt(step("yawRight"), kinds("keyboard", "pedals")).text).toBe("Press a pedal (or twist the stick), or press a key or button.");
-    expect(stepPrompt(step("strafeUp"), kinds("keyboard", "pedals")).text).not.toContain("pedal (or");
+    expect(stepPrompt(step("yawRight"), kinds("keyboard", "pedals")).text).toBe("Push a pedal, or press a key or button.");
+    expect(stepPrompt(step("strafeUp"), kinds("keyboard", "pedals")).text).not.toContain("Push a pedal");
   });
   it("mouse: pitch and yaw offer the mouse", () => {
     const p = stepPrompt(step("pitchUp"), kinds("keyboard", "mouse"));

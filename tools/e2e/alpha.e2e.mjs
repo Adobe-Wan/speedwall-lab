@@ -93,6 +93,7 @@ test("First Flight strip starts lesson one; the lesson ends with a takeaway, you
   await expect(page.locator("#run-result")).toContainText("In Game 226 m/s");
   await expect(page.locator("#run-result")).not.toContainText("r1_scm_right");
   await expect(page.locator("#run-end .take")).toContainText("225 m/s is the limit");
+  await expect(page.locator("#run-stop")).toHaveText("Close");
   await expect(page.locator("#run-end .try kbd")).toHaveText("D");
   await page.click("#run-next");
   await expect(page.locator("#run-name")).toHaveText(/^Strafe From a Stop With Boost/);
@@ -255,6 +256,8 @@ test("setup by hand: a clear move binds, a close call asks which one, Previous S
   await page.click("#st-hand");
   await page.click("#wiz-next");
   await expect(page.locator(".ask")).toHaveText("Pitch (nose up)");
+  await expect(page.locator("#wiz-skip")).toHaveCount(0);   // Use the Mouse already is pitch's skip
+  await expect(page.locator("#wiz-mouse")).toBeVisible();
   await page.waitForTimeout(300);
   await axis(page, 0, 0, 0.3);   // the stick bleeds sideways a little: not a close call
   await axis(page, 0, 1, 1);
@@ -266,6 +269,8 @@ test("setup by hand: a clear move binds, a close call asks which one, Previous S
   await page.waitForTimeout(500);
   await axis(page, 0, 5, 0.9); await axis(page, 0, 0, 0.8);
   await expect(page.locator(".ask")).toHaveText("Which One Is Yaw (nose right)?");
+  await axis(page, 0, 0, 0);   // each choice's bar follows its own control, so letting go of one empties one bar
+  await expect.poll(() => page.locator("[data-pick-live]").evaluateAll((l) => l.map((e) => parseFloat(e.style.width) > 50))).toEqual([true, false]);
   await page.click('[data-pick="0"]');
   await expect(page.locator(".ask")).toHaveText("Roll right");
   await axis(page, 0, 5, 0); await axis(page, 0, 0, 0);
