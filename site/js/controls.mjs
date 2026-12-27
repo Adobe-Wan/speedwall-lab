@@ -24,17 +24,17 @@ export const KINDS = ['keyboard', 'mouse', 'stick', 'pedals', 'gamepad'];
 // short: the name used in conflict warnings. kb: the Star Citizen keyboard default. tip: advice per device kind.
 // note: always shown.
 export const STEPS = [
-  { id: 'pitchUp', label: 'Pitch (nose up)', short: 'Pitch up', target: ['pitch', +1], pair: 'pitchDown', mouse: 'y', mouseDefault: true, tip: { stick: 'Pull the stick back.', gamepad: 'Pull the right stick back.' } },
+  { id: 'pitchUp', label: 'Pitch (nose up)', short: 'Pitch up', target: ['pitch', +1], pair: 'pitchDown', mouse: 'y', mouseDefault: true, tip: { stick: 'With a stick, pull it back.', gamepad: 'With a gamepad, pull the right stick back.' } },
   { id: 'pitchDown', label: 'Pitch (nose down)', short: 'Pitch down', target: ['pitch', -1], pair: 'pitchUp', mouse: 'y', note: 'Only asked if pitch is on keys or buttons.' },
-  { id: 'yawRight', label: 'Yaw (nose right)', short: 'Yaw right', target: ['yaw', +1], pair: 'yawLeft', mouse: 'x', mouseDefault: true, tip: { stick: 'Use whatever turns your nose right: the stick, a twist or a pedal.', pedals: 'Push the right pedal.', gamepad: 'Push the right stick right.' } },
+  { id: 'yawRight', label: 'Yaw (nose right)', short: 'Yaw right', target: ['yaw', +1], pair: 'yawLeft', mouse: 'x', mouseDefault: true, tip: { stick: 'Use whatever turns your nose right: the stick, a twist or a pedal.', pedals: 'With pedals, push the right one.', gamepad: 'With a gamepad, push the right stick right.' } },
   { id: 'yawLeft', label: 'Yaw (nose left)', short: 'Yaw left', target: ['yaw', -1], pair: 'yawRight', mouse: 'x', note: 'Only asked if yaw is on keys or buttons.' },
   { id: 'rollRight', label: 'Roll right', short: 'Roll right', target: ['roll', +1], pair: 'rollLeft', kb: 'E', tip: { stick: 'Use whatever rolls you right: the stick, a twist or a pedal.' } },
   { id: 'rollLeft', label: 'Roll left', short: 'Roll left', target: ['roll', -1], pair: 'rollRight', kb: 'Q' },
-  { id: 'strafeRight', label: 'Strafe right', short: 'Strafe right', target: ['l', +1], pair: 'strafeLeft', kb: 'D', tip: { stick: 'A thumb stick on the throttle works too.', gamepad: 'Push the left stick right.' } },
+  { id: 'strafeRight', label: 'Strafe right', short: 'Strafe right', target: ['l', +1], pair: 'strafeLeft', kb: 'D', tip: { stick: 'A thumb stick on the throttle works too.', gamepad: 'With a gamepad, push the left stick right.' } },
   { id: 'strafeLeft', label: 'Strafe left', short: 'Strafe left', target: ['l', -1], pair: 'strafeRight', kb: 'A' },
   { id: 'strafeUp', label: 'Strafe up', short: 'Strafe up', target: ['u', +1], pair: 'strafeDown', kb: 'Space' },
   { id: 'strafeDown', label: 'Strafe down', short: 'Strafe down', target: ['u', -1], pair: 'strafeUp', kb: 'Left Ctrl' },
-  { id: 'throttleFwd', label: 'Throttle forward', short: 'Throttle forward', target: ['f', +1], pair: 'throttleBack', kb: 'W', tip: { stick: 'Push the throttle forward.', gamepad: 'Push the left stick forward.' } },
+  { id: 'throttleFwd', label: 'Throttle forward', short: 'Throttle forward', target: ['f', +1], pair: 'throttleBack', kb: 'W', tip: { stick: 'With a throttle, push it forward.', gamepad: 'With a gamepad, push the left stick forward.' } },
   { id: 'throttleBack', label: 'Throttle back', short: 'Throttle back', target: ['f', -1], pair: 'throttleFwd', kb: 'S' },
   { id: 'boost', label: 'Boost (afterburner)', short: 'Boost', target: ['button', 'boost'], kb: 'Left Shift', note: 'Hold to boost.' },
   { id: 'brake', label: 'Spacebrake (optional)', short: 'Spacebrake', target: ['button', 'brake'], kb: 'X' },
@@ -205,20 +205,16 @@ export function stepPrompt(st, kinds, buttonsOnly = false) {
   const yawPedal = ped && st.target[0] === 'yaw' && !isBtn;
   const mouse = !isBtn && !!st.mouse && kinds.has('mouse');
   const ways = [];
-  if (yawPedal) ways.push('press a pedal (or twist the stick)');
+  if (yawPedal) ways.push(js ? 'push a pedal or twist the stick' : 'push a pedal');
+  else if (!isBtn && (js || ped)) ways.push('move a stick or pedal');
+  else if (!isBtn && gp) ways.push('move a stick');
   const press = [];
   if (kb || (!js && !gp && !ped && !mouse)) press.push('key');
   if (js || gp || ped) press.push('button');
   if (gp) press.push('trigger');
   if (press.length) ways.push('press a ' + (press.length === 3 ? `${press[0]}, ${press[1]} or ${press[2]}` : press.join(' or ')));
-  if (!isBtn) {
-    const mv = [];
-    if ((js || ped) && !yawPedal) mv.push('a stick or pedal');
-    else if (gp) mv.push('a stick');
-    if (mv.length) ways.push('move ' + mv.join(' or '));
-  }
   if (mouse) ways.push('use the mouse');
-  const text = ways.join(', or ');
+  const text = ways.length > 1 ? `${ways.slice(0, -1).join(', ')}, or ${ways.at(-1)}` : ways[0];
   const tips = [];
   if (!isBtn && st.tip) for (const k of ['stick', 'pedals', 'gamepad']) if (kinds.has(k) && st.tip[k] && !(k === 'stick' && yawPedal)) tips.push(st.tip[k]);
   if (kb && st.kb) tips.push(`Default: ${st.kb}.`);
@@ -297,7 +293,7 @@ export function mapFromActionmaps(sc, r, base, pads = []) {
     if ((ranks[job] ?? 0) > (pads.some((p) => p.key === keyOf(first, 1)) ? 4 : 2)) continue; // a gamepad that is plugged in, with no stick
     d.axes[job].axis = axisOf({ device: 'js', instance: 1, axis, invert: !!r.inverts?.[`joystick:1:${job}`], scInput: `js1_${axis}` }); count++;
   }
-  if (!count) return fail(`That file has no flight bindings in it.${r.warnings?.length ? ` ${r.warnings[0]}` : ''} Choose actionmaps.xml from the folder above, or set up by hand.`);
+  if (!count) return fail('That file has no flight bindings in it. Choose actionmaps.xml from the folder in step 2, or set up by hand.');
   d.mouse.enabled = AXES.some((a) => d.axes[a].axis?.t === 'mouse') && base.mouse.enabled !== false;
   d.source = 'import';
   const onPad = (row) => d.axes[row].axis?.t === 'axis' || [...d.axes[row].pos, ...d.axes[row].neg].some((b) => b.t === 'btn');
@@ -347,7 +343,8 @@ dialog .c-box p { margin: 2px 0; }
 dialog .c-box.c-auto { border-color: var(--vg-line-default); background: var(--vg-surface-ink-1); color: var(--vg-text-2); }
 dialog .c-box.c-auto b { color: var(--vg-text-1); }
 dialog .c-ask { display: flex; flex-wrap: wrap; gap: var(--vg-space-2) var(--vg-space-3); align-items: center; } dialog .c-ask p { flex: 1 1 320px; }
-dialog .c-pick { display: grid; gap: var(--vg-space-2); margin: var(--vg-space-3) 0; } dialog .c-pick button { text-align: left; }
+dialog .c-pick { display: grid; gap: var(--vg-space-2); margin: var(--vg-space-3) 0; } dialog .c-pick button { display: grid; grid-template-columns: 1fr 160px; gap: var(--vg-space-3); align-items: center; text-align: left; } dialog .c-pick .meter { margin: 0; }
+dialog .ask { font-size: var(--vg-text-xl); line-height: 32px; margin-top: 0; }
 dialog .binds { display: grid; gap: 0; margin: var(--vg-space-2) 0 var(--vg-space-3); border: 1px solid var(--vg-line-default); }
 dialog .brow { display: grid; grid-template-columns: 8px 144px minmax(0, 1fr) 96px 64px 248px; gap: var(--vg-space-1) var(--vg-space-3); align-items: center; min-height: var(--vg-size-control); padding: 2px var(--vg-space-3); border-top: 1px solid var(--vg-line-subtle); }
 dialog .brow:first-child { border-top: 0; }
@@ -360,7 +357,8 @@ dialog .brow .bar::after { content: ""; position: absolute; left: 50%; top: 0; b
 dialog .brow .bar i { position: absolute; top: 0; bottom: 0; width: 0; background: var(--vg-accent-default); }
 dialog .brow .live { font: var(--vg-weight-medium) var(--vg-text-xs)/var(--vg-leading-xs) var(--vg-font-data); font-variant-numeric: tabular-nums; text-align: right; color: var(--vg-text-2); white-space: nowrap; }
 dialog .brow .opts { display: flex; gap: var(--vg-space-1); align-items: center; } dialog .brow .opts .tog { margin-left: var(--vg-space-2); font-size: var(--vg-text-xs); }
-dialog .brow.ok .dot, dialog .brow.ok .bar i { background: var(--vg-status-ok); } dialog .brow.ok .live { color: var(--vg-status-ok); }
+dialog .brow.ok .bar i { background: var(--vg-status-ok); }
+dialog .brow.ok .dot { width: 6px; height: 12px; margin: 0 1px 4px; border-radius: 0; background: none; border: solid var(--vg-status-ok); border-width: 0 2px 2px 0; transform: rotate(45deg); } dialog .brow.ok .live { color: var(--vg-status-ok); }
 dialog .brow.away .live { color: var(--vg-status-warn); } dialog .brow.conflict .dot { background: var(--vg-status-warn); }
 dialog .c-note { grid-column: 3 / -1; display: flex; flex-wrap: wrap; gap: var(--vg-space-2) var(--vg-space-3); align-items: center; padding-bottom: var(--vg-space-1); }
 dialog button:disabled { opacity: .45; cursor: not-allowed; }
@@ -492,7 +490,7 @@ export function createControls(ui) {
   function status() {
     const pads = connectedPads(), n = pads.length;
     const src = { defaults: 'Star Citizen defaults', wizard: 'your setup', import: 'your Star Citizen bindings' }[map.source] || 'not set up';
-    ui.status.textContent = `Controls: ${src}${map.mouse.enabled ? ' · mouse flies the nose' : ''}${n ? ` · ${n} controller${n > 1 ? 's' : ''} connected` : ''}.`;
+    ui.status.textContent = `Controls: ${src}${map.mouse.enabled ? ' · mouse steering on' : ''}${n ? ` · ${n} controller${n > 1 ? 's' : ''} connected` : ''}.`;
   }
 
   // After every re-render, focus moves somewhere sensible: the question in the wizard, the control that was
@@ -524,21 +522,21 @@ export function createControls(ui) {
   const FLOW = ['Start', 'Set Up', 'Check Your Controls', 'First Lesson'];
   const rail = (at) => `<ol class="rail" aria-label="Steps">${FLOW.map((t, i) => `<li${i === at ? ' aria-current="step"' : ''}${i < at ? ' class="past"' : ''}>${t}</li>`).join('')}</ol>`;
   const go = (stage, extra = {}) => { checks = {}; wiz = { stage, kinds: wiz?.kinds || guessKinds(), ...extra }; render(); };
-  const padLine = () => { const pads = connectedPads(); return pads.length ? `Connected: ${pads.map((d) => esc(prettyName(d.id) + (d.nth ? ` #${d.nth + 1}` : ''))).join(', ')}.` : 'No stick or gamepad seen yet. Press any button on it: browsers only show controllers after you use them.'; };
+  const padLine = () => { const pads = connectedPads(); return pads.length ? `Connected: ${pads.map((d) => esc(prettyName(d.id) + (d.nth ? ` #${d.nth + 1}` : ''))).join(', ')}.` : 'No stick or gamepad found yet. Press any button on it so the browser can find it.'; };
 
   function renderStart() {
     setTitle('Fly the Lessons With Your Own Controls');
     body.innerHTML = `${rail(0)}
-      <p class="lead">Speedwall Lab teaches why flying faster leaves less room to dodge. You watch each lesson, then fly it yourself, so start with the controls you use in Star Citizen.</p>
+      <p class="lead">Learn why flying faster leaves less room to dodge. Watch each lesson, then fly it yourself with the controls you use in Star Citizen.</p>
       <div class="ways">
-        <section class="way cut"><p class="eyebrow">Fewest Steps</p><h3>Bindings From Star Citizen</h3>
-          <p>Choose the game's bindings file and your sticks, pedals, mouse and keys come with it.</p>
-          <p class="fine">The file is read inside this page. Nothing is uploaded and your game files are not changed.</p>
-          <button type="button" id="st-import" class="primary big">Use My Star Citizen Bindings</button></section>
-        <section class="way cut"><p class="eyebrow">No File Needed</p><h3>Bindings by Hand</h3>
-          <p>Pick what you fly with, then move or press each control once when asked.</p>
-          <p class="fine">Six flight controls and two buttons. Skip any of them to keep the game's default.</p>
-          <button type="button" id="st-hand" class="primary big">Set Up by Hand</button></section>
+        <section class="way cut"><p class="eyebrow">Fewest Steps</p><h3>Import From Star Citizen</h3>
+          <p>Choose the game's bindings file to bring in your sticks, pedals, mouse and keys.</p>
+          <p class="fine">The file stays on your computer, and your game settings don't change.</p>
+          <button type="button" id="st-import" class="primary big">Import My Bindings</button></section>
+        <section class="way cut"><p class="eyebrow">No File Needed</p><h3>Set Up by Hand</h3>
+          <p>Pick your devices, then move or press one control at a time.</p>
+          <p class="fine">There are six flight controls and two buttons. Skip any to keep the game's default.</p>
+          <button type="button" id="st-hand" class="primary big">Choose My Devices</button></section>
       </div>
       <div class="row foot"><button type="button" id="st-defaults" class="quiet">Use the Default Keyboard and Mouse</button><button type="button" id="st-later" class="quiet">Look Around First</button></div>`;
     body.querySelector('#st-import').onclick = () => go('import');
@@ -546,23 +544,23 @@ export function createControls(ui) {
     body.querySelector('#st-defaults').onclick = () => {
       const m = scDefaults(); m.mouse = { ...map.mouse, enabled: true }; m.deadzone = map.deadzone; m.kinds = ['keyboard', 'mouse'];
       map = m; save(); status();
-      go('check', { from: 'start', found: { lines: ['These are Star Citizen\'s default keys, with the mouse on the nose.'], ask: [] } });
+      go('check', { from: 'start', found: { lines: ['These are Star Citizen\'s default keys. The mouse steers the ship.'], ask: [] } });
     };
     body.querySelector('#st-later').onclick = () => dlg.close();
   }
 
   function renderImport() {
-    setTitle('Bring In Your Star Citizen Bindings');
+    setTitle('Import Your Star Citizen Bindings');
     body.innerHTML = `${rail(1)}
       <ol class="howto-steps">
-        <li><b>Press a button on each stick and pedal set</b> so the page can see them. Only keyboard and mouse? Go to step 2.<span class="fine" id="wiz-pads">${padLine()}</span></li>
+        <li><b>Press a button on each stick</b> so the browser can find your devices. If you only use a keyboard and mouse, skip to step 2.<span class="fine" id="wiz-pads">${padLine()}</span></li>
         <li><b>Copy the path to your bindings file.</b><span class="path"><code id="wiz-path"></code><button id="wiz-copy" type="button" class="c-act">Copy Path</button></span>
-          <span class="fine">Game on another drive? It is the same folder inside your StarCitizen folder, from <code>LIVE</code> on.</span></li>
-        <li><b>Choose the file.</b> Paste the path into the File Name box and press Enter, or drag the file here.
-          <label class="file" id="wiz-drop"><input type="file" id="wiz-file" accept=".xml,text/xml"><span class="btnlike">Choose actionmaps.xml</span><span class="fine">or drop it here</span></label></li>
+          <span class="fine">If you installed the game somewhere else, find your <code>StarCitizen</code> folder and open <code>LIVE\\user\\client\\0\\Profiles\\default</code>.</span></li>
+        <li><b>Choose the file.</b> In the window that opens, paste the path into <b>File name</b> and press Enter.
+          <label class="file" id="wiz-drop"><input type="file" id="wiz-file" accept=".xml,text/xml"><span class="btnlike">Choose actionmaps.xml</span><span class="fine">or drag the file here</span></label></li>
       </ol>
       <p class="c-box" id="wiz-import-msg" role="alert" hidden></p>
-      <p class="fine">The file is read inside this page and never uploaded.</p>
+      <p class="fine">The file stays on your computer. This page reads it and never uploads it.</p>
       <div class="row"><button type="button" id="im-back">Previous Step</button><button type="button" id="im-hand" class="quiet">Set Up by Hand Instead</button></div>`;
     body.querySelector('#im-back').onclick = () => go('start');
     body.querySelector('#im-hand').onclick = () => go('devices');
@@ -572,33 +570,33 @@ export function createControls(ui) {
       path.textContent = sc.DEFAULT_ACTIONMAPS_PATH;
       const copy = body.querySelector('#wiz-copy');
       copy.onclick = () => Promise.resolve(navigator.clipboard?.writeText(sc.DEFAULT_ACTIONMAPS_PATH))
-        .then(() => { copy.textContent = 'Copied'; }, () => { say('The browser would not copy it. Select the path and press Ctrl+C.'); });
+        .then(() => { copy.textContent = 'Copied'; }, () => { say('Your browser blocked the copy. Select the path and press Ctrl+C.'); });
       const load = (file) => file.text().then((text) => {
         const r = mapFromActionmaps(sc, sc.parseActionmaps(text), map, connectedPads());
         if (!r.ok) { say(r.message); return; }
         map = r.map; save(); status();
-        const lines = [`Read ${r.count} flight binding${r.count === 1 ? '' : 's'} from your file. Anything it doesn't list uses the game's default.`];
-        if (r.skipped.length) lines.push(`Not brought in (key combos, hats and second sliders don't work here): ${r.skipped.slice(0, 6).join(', ')}.`);
+        const lines = [`Imported ${r.count} flight binding${r.count === 1 ? '' : 's'}. Anything not in your file keeps the game's default.`];
+        if (r.skipped.length) lines.push(`Not imported: ${r.skipped.slice(0, 6).map((x) => x.replace(/^(js|gp|kb|mo)(\d+)_/, (_, d, n) => `${{ js: 'stick', gp: 'gamepad', kb: 'keyboard', mo: 'mouse' }[d]} ${n} `).replace(/_/g, ' ')).join(', ')}. Key combos, hats and second sliders don't work here.`);
         go('check', { from: 'import', found: { lines, ask: r.onKeys } });
-      }, () => say('The browser could not read that file. Try choosing it again.'));
+      }, () => say('Your browser could not read that file. Choose it again.'));
       body.querySelector('#wiz-file').onchange = (e) => { const f = e.target.files?.[0]; if (f) load(f); e.target.value = ''; };
       const drop = body.querySelector('#wiz-drop');
       drop.ondragover = (e) => { e.preventDefault(); drop.classList.add('over'); };
       drop.ondragleave = () => drop.classList.remove('over');
       drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove('over'); const f = e.dataTransfer?.files?.[0]; if (f) load(f); };
-    }).catch(() => say('The import could not load. Reload the page, or set up by hand.'));
+    }).catch(() => say('The import did not load. Reload the page, or set up by hand.'));
   }
 
   function renderDevices() {
     setTitle('What Do You Fly With?');
     const kinds = wiz.kinds;
     const box = (k, label, hint) => `<label class="kind"><input type="checkbox" data-kind="${k}" ${kinds.has(k) ? 'checked' : ''}><span><b>${label}</b><small>${hint}</small></span></label>`;
-    body.innerHTML = `${rail(1)}<p class="lead">Pick everything you use. Next, you move or press each control once.</p>
+    body.innerHTML = `${rail(1)}<p class="lead">Pick every device you use. Next, you'll move or press each control once.</p>
       <div class="kinds">
         ${box('keyboard', 'Keyboard', 'W A S D, Space, Q E')}
-        ${box('mouse', 'Mouse', 'Points the nose')}
+        ${box('mouse', 'Mouse', 'Steers the ship')}
         ${box('stick', 'Sticks or HOTAS', 'One or two sticks, a throttle')}
-        ${box('pedals', 'Pedals', 'For any job you gave them')}
+        ${box('pedals', 'Pedals', 'Yaw, roll or throttle')}
         ${box('gamepad', 'Gamepad', 'Xbox-style controller')}
       </div>
       <p class="fine" id="wiz-pads">${padLine()}</p>
@@ -606,7 +604,7 @@ export function createControls(ui) {
       <div class="row"><button type="button" id="dv-back">Previous Step</button><button id="wiz-next" type="button" class="primary">Start Setup</button></div>`;
     const next = body.querySelector('#wiz-next'), kmsg = body.querySelector('#wiz-kinds-msg');
     // Nothing to press with: nothing to set up.
-    const sync = () => { next.disabled = !kinds.size; kmsg.textContent = kinds.size ? '' : 'Pick the keyboard or at least one device.'; };
+    const sync = () => { next.disabled = !kinds.size; kmsg.textContent = kinds.size ? '' : 'Pick at least one device.'; };
     body.querySelectorAll('[data-kind]').forEach((c) => (c.onchange = () => { if (c.checked) kinds.add(c.dataset.kind); else kinds.delete(c.dataset.kind); sync(); }));
     sync();
     next.onclick = () => startSteps();
@@ -648,20 +646,22 @@ export function createControls(ui) {
     const conf = last ? `<div class="c-conf${last.warn ? ' warn' : ''}"><p>${esc(lastLine(last))}${last.warn ? `<span class="c-warnline">⚠ ${esc(last.warn)}</span>` : ''}</p><button type="button" id="wiz-undo" class="c-act">Undo</button></div>` : '';
     // skipping the first direction of a job skips both, and says which default keys stay
     const pair = !wiz.done.has(st.pair) && STEPS.findIndex((x) => x.id === st.pair) > STEPS.indexOf(st) ? STEPS.find((x) => x.id === st.pair) : null;
+    // pitch and yaw fall back to the mouse, so Use the Mouse is their Skip
+    const same = wiz.mode === 'full' && pr.mouse && st.mouseDefault;
     const skip = wiz.mode === 'full' && st.kb ? `Skip, Keep ${andList([st.kb, pair?.kb].filter(Boolean))}` : 'Skip';
     body.innerHTML = `${wiz.mode === 'full' ? rail(1) : ''}${conf}<p class="eyebrow">${esc(where)}</p>
       <p class="ask" tabindex="-1">${wiz.doubt ? `Which One Is ${esc(st.label)}?` : esc(st.label)}</p>
       <p class="c-sr" role="status">${last ? `${esc(lastLine(last))} ${last.warn ? esc(last.warn) : ''} ` : ''}${esc(where)}: ${esc(st.label)}</p>
-      ${wiz.doubt ? `<p>Two controls moved about the same distance. Pick the one you meant.</p>
-        <div class="c-pick">${wiz.doubt.map((b, i) => `<button type="button" data-pick="${i}">${esc(describe(b))}</button>`).join('')}</div>` : `<p id="wiz-how">${esc(pr.text)}${pr.tip ? ' ' + esc(pr.tip) : ''}</p>
-      <p class="c-box" id="wiz-wait" role="status" ${wiz.settle?.release ? '' : 'hidden'}>Let go of ${esc(wiz.settle?.release?.name || 'the control')} and let it return to rest. <button type="button" id="wiz-go" class="c-act">It Rests Here</button></p>
+      ${wiz.doubt ? `<p>Two controls moved together. Move only the one you want, then pick the button whose bar moves.</p>
+        <div class="c-pick">${wiz.doubt.map((b, i) => `<button type="button" data-pick="${i}"><span>${esc(describe(b))}</span><span class="meter" aria-hidden="true"><i data-pick-live="${i}"></i></span></button>`).join('')}</div>` : `<p id="wiz-how">${esc(pr.text)}</p>${pr.tip ? `<p class="fine">${esc(pr.tip)}</p>` : ''}
+      <p class="c-box" id="wiz-wait" role="status" ${wiz.settle?.release ? '' : 'hidden'}>Let go of ${esc(wiz.settle?.release?.name || 'the control')} so it returns to rest. <button type="button" id="wiz-go" class="c-act">It Stays Here</button></p>
       <div class="meter" aria-hidden="true"><i id="wiz-live"></i></div>
-      <p class="fine" id="wiz-pads">${padLine()}</p>`}
+      <p class="fine" id="wiz-pads"${connectedPads().length ? ' hidden' : ''}>${padLine()}</p>`}
       <div class="row">
         <button type="button" id="wiz-back" ${wiz.history.length || wiz.mode === 'full' ? '' : 'disabled'}>Previous Step</button>
-        ${wiz.doubt ? '<button type="button" id="wiz-retry">Try Again</button>' : `<button type="button" id="wiz-skip">${skip}</button>`}
+        ${wiz.doubt ? '<button type="button" id="wiz-retry">Try Again</button>' : same ? '' : `<button type="button" id="wiz-skip">${skip}</button>`}
         <button type="button" id="wiz-stop" class="quiet">Cancel</button>
-        ${pr.mouse && !wiz.doubt ? '<button id="wiz-mouse" type="button" class="primary">Use the Mouse</button>' : ''}
+        ${pr.mouse && !wiz.doubt ? '<button id="wiz-mouse" type="button">Use the Mouse</button>' : ''}
       </div>`;
     if (wiz.doubt) {
       keyCapture = null;
@@ -672,7 +672,7 @@ export function createControls(ui) {
       body.querySelector('#wiz-stop').onclick = cancel;
       return;
     }
-    body.querySelector('#wiz-skip').onclick = () => { remember(); if (pair) wiz.done.add(pair.id); wiz.last = { skipped: true, label: pair ? ROW_NAMES[rowOf(st)] : st.label }; advance(); };
+    if (!same) body.querySelector('#wiz-skip').onclick = () => { remember(); if (pair) wiz.done.add(pair.id); wiz.last = { skipped: true, label: pair ? ROW_NAMES[rowOf(st)] : st.label }; advance(); };
     body.querySelector('#wiz-back').onclick = goBack;
     // a lever that really rests somewhere else (e.g. a throttle left at 100 %): listen from here
     body.querySelector('#wiz-go').onclick = () => { if (wiz.settle) wiz.settle.release = null; body.querySelector('#wiz-wait').hidden = true; };
@@ -768,9 +768,16 @@ export function createControls(ui) {
     wiz.base = snap; wiz.settle = null; wiz.watch = createAxisWatch(); return true;
   }
   function tickStep() {
-    if (wiz.doubt) return;
+    if (wiz.doubt) { // show which is which: each choice's bar follows its own control
+      const pads = connectedPads();
+      wiz.doubt.forEach((b, i) => {
+        const el = body.querySelector(`[data-pick-live="${i}"]`), d = padFor(b, pads);
+        if (el) el.style.width = `${Math.min(1, Math.abs((d?.axes[b.axis] ?? b.release.start) - b.release.start)) * 100}%`;
+      });
+      return;
+    }
     const st = curStep(), pads = connectedPads();
-    const np = body.querySelector('#wiz-pads'); if (np) paintPads(np);
+    const np = body.querySelector('#wiz-pads'); if (np) { paintPads(np); np.hidden = pads.length > 0; }
     if (wiz.settle && !settled()) return;
     for (const d of pads) { // a controller that appeared during this step: take its baseline now
       const k = d.pad.index + '|' + d.id;
@@ -831,7 +838,7 @@ export function createControls(ui) {
       if (m?.axis && m.axis.t !== 'key') opts += `<label class="tog"><input type="checkbox" data-inv="${r}" ${m.axis.inv ? 'checked' : ''} aria-label="Invert ${esc(ROW_NAMES[r])}"> Invert</label>`;
       let note = '';
       if (r === 'f' && m.axis?.t === 'axis') {
-        note = `<span class="c-note"><label class="tog">Lever Range <select data-mode="f"><option value="centered" ${m.axis.mode !== 'throttle' ? 'selected' : ''}>Back to Forward, Zero in the Middle</option><option value="throttle" ${m.axis.mode === 'throttle' ? 'selected' : ''}>Zero to Full Forward</option></select></label>`
+        note = `<span class="c-note"><label class="tog">Throttle Range <select data-mode="f"><option value="centered" ${m.axis.mode !== 'throttle' ? 'selected' : ''}>Reverse to Forward, Zero in the Middle</option><option value="throttle" ${m.axis.mode === 'throttle' ? 'selected' : ''}>Zero to Full Forward</option></select></label>`
           // a zero-to-full lever has no reverse: that needs a button
           + (m.axis.mode === 'throttle' && !m.neg.length ? '<button type="button" class="c-act" data-reverse>Bind Reverse to a Button</button>' : '') + '</span>';
       }
@@ -842,7 +849,7 @@ export function createControls(ui) {
   }
   const conflictHtml = (conflicts) => (conflicts.length ? `<div class="c-box" id="c-conflicts">${conflicts.map((c) => `<p>${esc(c.text)}.</p>`).join('')}<p>Rebind or clear one of them.</p></div>` : '');
   const noticeHtml = (undo) => (notice ? `<p class="notice" role="status">${esc(notice)}${undo ? ' <button type="button" id="c-undo" class="c-act">Undo</button>' : ''}</p>` : '');
-  const twinHtml = () => (twinKey() ? '<p class="fine">Two identical sticks look the same to a browser. If left and right are mixed up: <button type="button" class="c-act" id="c-swap">Swap My Two Sticks</button></p>' : '');
+  const twinHtml = () => (twinKey() ? '<p class="fine">Your two sticks are the same model. If left and right are reversed, swap them. <button type="button" class="c-act" id="c-swap">Swap Sticks</button></p>' : '');
   function wireRows(undo) {
     if (undo) body.querySelector('#c-undo')?.addEventListener('click', () => { map = undo; save(); status(); notice = 'Undone.'; render(); });
     body.querySelectorAll('[data-rebind]').forEach((b) => (b.onclick = () => startRebind(b.dataset.rebind)));
@@ -865,9 +872,9 @@ export function createControls(ui) {
     const ask = f.ask.filter((r) => map.axes[r].axis?.t !== 'axis' && ![...map.axes[r].pos, ...map.axes[r].neg].some((b) => b.t === 'btn'));
     noticeUndo = null;
     const mouseOn = map.mouse.enabled && AXES.some((a) => map.axes[a].axis?.t === 'mouse');
-    body.innerHTML = `${rail(2)}<p class="lead">Move or press each control. Its row turns green when it answers.${mouseOn ? ' The mouse is ready: in the lessons, click the cockpit or Top-Down view to steer with it, and press Esc to free it.' : ''}</p>
+    body.innerHTML = `${rail(2)}<p class="lead">Move or press each control. Its row gets a green check when it works.${mouseOn ? ' To steer with the mouse in a lesson, click the cockpit or Top-Down view. Press Esc to free the mouse.' : ''}</p>
       ${f.lines.map((l) => `<p class="fine">${esc(l)}</p>`).join('')}${noticeHtml(undo)}${conflictHtml(conflicts)}
-      ${ask.length ? `<div class="c-box c-ask"><p><b>Your file has no stick or pedal for ${esc(andList(ask.map((r) => ROW_NAMES[r])))}.</b> ${ask.length > 1 ? 'They stay' : 'It stays'} on the game's default keys${ask.includes('pitch') || ask.includes('yaw') ? ' or mouse' : ''} unless you add ${ask.length > 1 ? 'them' : 'it'}.</p><button type="button" id="ck-ask" class="c-act">${ask.length > 1 ? 'Set Up These' : 'Set Up This One'}</button></div>` : ''}
+      ${ask.length ? `<div class="c-box c-ask"><p><b>Your file has no stick or pedal for ${esc(andList(ask.map((r) => ROW_NAMES[r])))}.</b> ${ask.length > 1 ? 'They stay' : 'It stays'} on the game's default keys${ask.includes('pitch') || ask.includes('yaw') ? ' or mouse' : ''} until you set ${ask.length > 1 ? 'them' : 'it'} up.</p><button type="button" id="ck-ask" class="c-act">${ask.length > 1 ? 'Set Up These' : 'Set Up This One'}</button></div>` : ''}
       <div class="binds">${rowsHtml(conflicts)}</div>
       ${twinHtml()}<p class="fine" id="ck-count" role="status"></p>
       <div class="row"><button type="button" id="ck-back">Previous Step</button><button type="button" id="ck-go" class="primary">${ui.lessonLabel?.() || 'Done'}</button></div>`;
@@ -893,10 +900,10 @@ export function createControls(ui) {
       <div class="binds">${rowsHtml(conflicts)}</div>${twinHtml()}
       <div class="set">
         <span>Stick Deadzone</span><input type="range" id="c-dz" min="0" max="25" value="${dz}" style="${pc(dz, 0, 25)}" aria-label="Stick deadzone"><output id="c-dz-v">${dz}%</output>
-        <span>Mouse Steering</span><label class="tog"><input type="checkbox" id="c-mouse" ${map.mouse.enabled ? 'checked' : ''}> Mouse Points the Nose</label><span></span>
+        <span>Mouse Steering</span><label class="tog"><input type="checkbox" id="c-mouse" aria-label="Mouse Steering On" ${map.mouse.enabled ? 'checked' : ''}> On</label><span></span>
         <span>Mouse Speed</span><input type="range" id="c-sens" min="25" max="300" value="${sens}" style="${pc(sens, 25, 300)}" aria-label="Mouse speed"><output id="c-sens-v">${sens}%</output>
       </div>
-      <p class="fine">Steering with the mouse: click the cockpit or Top-Down view to start, press Esc to stop, middle-click or press <kbd>C</kbd> to center the nose.</p>
+      <p class="fine">To steer with the mouse, click the cockpit or Top-Down view. Press Esc to stop. Middle-click or press <kbd>C</kbd> to center the nose.</p>
       <div class="row">
         <button id="c-wizard" type="button">${map.source === 'defaults' ? 'Set Up Controls' : 'Set Up Again'}</button>
         <button id="c-defaults" type="button" class="quiet">Reset to Star Citizen Defaults</button>
@@ -908,7 +915,7 @@ export function createControls(ui) {
     body.querySelector('#c-defaults').onclick = () => {
       const before = structuredClone(map), mouseOn = map.mouse.enabled, kinds = map.kinds;
       map = scDefaults(); map.mouse.enabled = mouseOn; map.kinds = kinds; save(); status();
-      notice = 'Back to the Star Citizen defaults.'; noticeUndo = before; pendingFocus = '#c-defaults'; render();
+      notice = 'Controls reset to the Star Citizen defaults.'; noticeUndo = before; pendingFocus = '#c-defaults'; render();
     };
     body.querySelector('#c-close').onclick = () => dlg.close();
     body.querySelector('#c-dz').oninput = (e) => { map.deadzone = +e.target.value / 100; body.querySelector('#c-dz-v').textContent = `${e.target.value}%`; save(); };
@@ -929,7 +936,7 @@ export function createControls(ui) {
       if (c.ok) ok++;
       row.classList.toggle('ok', c.ok);
       const away = missingPad(r, pads); row.classList.toggle('away', away);
-      const t = away ? 'Not Seen' : axis ? `${x > 0 ? '+' : ''}${Math.round(x * 100)}%` : x ? 'On' : 'Off';
+      const t = away ? 'Not Found' : axis ? `${x > 0 ? '+' : ''}${Math.round(x * 100)}%` : x ? 'On' : 'Off';
       const e = row.querySelector('.live'); if (e.textContent !== t) e.textContent = t;
       const bar = row.querySelector('.bar i'); // from the middle for a job with two directions, from the left for a button
       bar.style.left = `${axis ? 50 + Math.min(0, x) * 50 : 0}%`; bar.style.width = `${Math.abs(x) * (axis ? 50 : 100)}%`;
@@ -937,7 +944,7 @@ export function createControls(ui) {
     const n = body.querySelector('#ck-count');
     if (n) {
       const lost = ROWS.some((r) => missingPad(r, pads));
-      const t = `${ok} of ${ROWS.length} working.${lost ? ' "Not Seen" means the browser hasn\'t found that device yet: press a button on it.' : ok && ok < ROWS.length ? ' If a row never moves, choose Rebind.' : ''}`;
+      const t = `${ok} of ${ROWS.length} working.${lost ? ' If a row says "Not Found", press a button on that device.' : ok && ok < ROWS.length ? ' If a row doesn\'t respond, choose Rebind.' : ''}`;
       if (n.textContent !== t) n.textContent = t;
     }
     const auto = body.querySelector('#c-auto'); if (auto) { const on = autoPad(); if (auto.hidden === on) auto.hidden = !on; }
