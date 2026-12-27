@@ -3,9 +3,9 @@
 ## Third-party software
 - **OGL** v1.0.11 (https://github.com/oframe/ogl), public domain (Unlicense). Vendored as `site/vendor/ogl.mjs`; see `site/vendor/OGL-LICENSE`.
 
-- **Stay On Target** (https://github.com/Adobe-Wan/stay-on-target), MIT, Copyright (c) 2026 Stay On Target contributors. The controller matching and "move it to map it" capture in `site/js/controls.mjs` are adapted from it.
+- **Stay On Target** (https://github.com/Adobe-Wan/stay-on-target), MIT, Copyright (c) 2026 Stay On Target contributors. The first-visit setup flow, the controller matching and the "move it to map it" capture in `site/js/controls.mjs` and `site/js/axis-watch.mjs` are adapted from it.
 
-- **IBM Plex Sans** and **IBM Plex Mono** (https://github.com/IBM/plex), Copyright 2017-2018 IBM Corp., SIL Open Font License 1.1. Unmodified latin woff2 subsets from Fontsource (`@fontsource/ibm-plex-sans` and `@fontsource/ibm-plex-mono` 5.1.1) in `site/assets/fonts/`; licence text in `site/assets/fonts/OFL.txt`. They are the UI and data faces of the Verseglass design system (ADR-005).
+- **Barlow** and **Barlow Semi Condensed** (https://github.com/jpt/barlow), Copyright 2017 The Barlow Project Authors, and **JetBrains Mono** (https://github.com/JetBrains/JetBrainsMono), Copyright 2020 The JetBrains Mono Project Authors, SIL Open Font License 1.1. Latin woff2 subsets in `site/assets/fonts/`, copied from the Verseglass design system; licence texts in `site/assets/fonts/OFL-Barlow.txt` and `OFL-JetBrainsMono.txt` (ADR-006).
 
 ## Third-party data (not covered by this repository's licenses)
 Two Gladius values (boosted back 5.9 G and down 6.6 G) were first taken from **SC Ships Performances Viewer (spviewer.eu) by Olakeen**, used with the author's permission. Round 4 (2026-10-08) replaced both with the author's own measurements (5.96 G and 6.8 G), so no spviewer value remains in `research/gladius-v1-fixture.json` or `site/`. `docs/RESEARCH.md` still quotes spviewer figures in its research notes; those may not be reused under MIT or CC BY.

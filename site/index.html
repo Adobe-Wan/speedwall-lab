@@ -13,59 +13,50 @@
 <meta name="theme-color" content="#0a0f17">
 <style>body{margin:0}[hidden]{display:none!important}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
 
+<link rel="stylesheet" href="css/verseglass.css">
+
 <style>
-/* Layout: instrument-panel app. Views on top (Egg | Pilot side by side on wide screens, tabs on phones),
-   readout strip, lessons, then a touch control deck. Styled with the Verseglass design system: navy ground,
-   frosted glass only over the views, flat ink inside panels, one teal UI accent, an amber focus ring.
-   The diagram colours (amber boost, blue SCM, mint TVI) stay for the views and their legend. */
-/* Fonts: IBM Plex Sans and Mono (SIL OFL 1.1, site/assets/fonts/OFL.txt), latin subset, self-hosted (ADR-005). */
-@font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 400; font-display: swap; src: url(assets/fonts/ibm-plex-sans-latin-400-normal.woff2) format("woff2"); }
-@font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 500; font-display: swap; src: url(assets/fonts/ibm-plex-sans-latin-500-normal.woff2) format("woff2"); }
-@font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 600; font-display: swap; src: url(assets/fonts/ibm-plex-sans-latin-600-normal.woff2) format("woff2"); }
-@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url(assets/fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2"); }
-@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 500; font-display: swap; src: url(assets/fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2"); }
-/* Verseglass design system tokens (its tokens.json, Glass theme), with the six accent tokens re-pointed to the
-   Speedwall Lab teal as its Adopting page sets out. Components below read these; the old short names are aliases. */
+/* Layout: instrument-panel app. Views on top, readout strip, lessons, then a touch control deck. Styled with the
+   Verseglass design system (css/verseglass.css): deep navy ground, square corners with one cut corner top right,
+   hairlines and ink in the accent at an alpha, condensed labels, a gold focus ring inside the edge.
+   The diagram colors (amber boost, blue SCM, mint TVI) stay for the views and their legend. */
 :root {
-  --vg-navy-950: #05080f; --vg-navy-900: #0a1020; --vg-navy-800: #101a2e; --vg-navy-700: #1a2742; --vg-navy-600: #263655; --vg-navy-500: #35496e; --vg-steel-50: #f2f7fd; --vg-steel-100: #dce6f2; --vg-steel-200: #c2d0e2; --vg-steel-300: #a3b4ca; --vg-steel-400: #7e90a8; --vg-steel-500: #5b6b82; --vg-blue-200: #c4e3ff; --vg-blue-300: #93cbff; --vg-blue-400: #5eaefa; --vg-blue-500: #2f8fe6; --vg-blue-600: #1d6fbf; --vg-blue-900: #06111c; --vg-green-300: #7ee2ae; --vg-amber-300: #ffc86e; --vg-red-300: #ff8a99; --vg-focus: #ffd166; --vg-white: #ffffff; --vg-black: #000000; --vg-surface-ground: var(--vg-navy-950); --vg-surface-glass: rgba(10, 16, 32, 0.86); --vg-surface-glass-hud: rgba(10, 16, 32, 0.8); --vg-surface-glass-menu: rgba(10, 16, 32, 0.94); --vg-surface-ink-1: rgba(255, 255, 255, 0.045); --vg-surface-ink-2: rgba(255, 255, 255, 0.08); --vg-surface-ink-3: rgba(255, 255, 255, 0.12); --vg-surface-scrim: rgba(0, 0, 0, 0.45); --vg-text-1: var(--vg-steel-50); --vg-text-2: var(--vg-steel-200); --vg-text-3: var(--vg-steel-300); --vg-text-on-accent: var(--vg-blue-900); --vg-text-accent: var(--vg-blue-300); --vg-line-subtle: rgba(255, 255, 255, 0.1); --vg-line-default: rgba(255, 255, 255, 0.18); --vg-line-control: rgba(255, 255, 255, 0.4); --vg-line-highlight: rgba(255, 255, 255, 0.14); --vg-line-accent: var(--vg-blue-400); --vg-accent-default: var(--vg-blue-400); --vg-accent-hover: var(--vg-blue-300); --vg-accent-strong: var(--vg-blue-500); --vg-accent-soft: rgba(94, 174, 250, 0.14); --vg-status-ok: var(--vg-green-300); --vg-status-warn: var(--vg-amber-300); --vg-status-danger: var(--vg-red-300); --vg-status-danger-soft: rgba(255, 138, 153, 0.12); --vg-focus-ring: var(--vg-focus);
-  --vg-space-1: 4px; --vg-space-2: 8px; --vg-space-3: 12px; --vg-space-4: 16px; --vg-space-5: 20px; --vg-space-6: 24px; --vg-space-8: 32px; --vg-space-10: 40px; --vg-space-12: 48px;
-  --vg-radius-xs: 4px; --vg-radius-sm: 8px; --vg-radius-md: 12px; --vg-radius-lg: 16px; --vg-radius-xl: 24px; --vg-radius-pill: 999px;
-  --vg-shadow-raised: 0px 1px 2px 0px rgba(0, 0, 0, 0.35), 0px 8px 24px -8px rgba(5, 8, 15, 0.55); --vg-shadow-overlay: 0px 2px 6px 0px rgba(0, 0, 0, 0.4), 0px 24px 48px -12px rgba(5, 8, 15, 0.7);
-  --vg-size-control: 36px; --vg-size-control-sm: 28px; --vg-size-control-lg: 44px; --vg-size-touch: 44px; --vg-size-panel-w: 352px; --vg-size-icon: 20px; --vg-size-icon-sm: 16px; --vg-size-fab: 56px; --vg-size-thumb: 20px; --vg-size-switch-w: 36px; --vg-size-switch-h: 20px; --vg-size-chip-h: 24px; --vg-size-meter-h: 8px; --vg-size-track-h: 4px;
-  --vg-blur-panel: 12px; --vg-blur-hud: 8px; --vg-blur-menu: 16px;
-  --vg-text-xs: 12px; --vg-text-sm: 14px; --vg-text-md: 16px; --vg-text-lg: 20px; --vg-text-xl: 24px; --vg-text-2xl: 28px; --vg-text-3xl: 32px;
-  --vg-leading-xs: 16px; --vg-leading-sm: 20px; --vg-leading-md: 24px; --vg-leading-lg: 24px; --vg-leading-xl: 32px; --vg-leading-2xl: 32px; --vg-leading-3xl: 40px;
-  --vg-tracking-caps: 0.08em; --vg-tracking-wide: 0.04em; --vg-tracking-normal: 0;
-  --vg-weight-regular: 400; --vg-weight-medium: 500; --vg-weight-semibold: 600;
-  --vg-duration-fast: 120ms; --vg-duration-base: 180ms; --vg-duration-slow: 260ms; --vg-duration-enter: 220ms; --vg-duration-exit: 140ms;
-  --vg-ease-out: cubic-bezier(0.22, 1, 0.36, 1); --vg-ease-in: cubic-bezier(0.55, 0, 1, 0.45); --vg-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --vg-accent-default: #7cd9c8; --vg-accent-hover: #a6e8dc; --vg-accent-strong: #4fbfac; --vg-text-accent: #a6e8dc;
-  --vg-accent-soft: rgba(124, 217, 200, 0.14); --vg-line-accent: var(--vg-accent-default);
-  --vg-font-ui: "IBM Plex Sans", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
-  --vg-font-data: "IBM Plex Mono", "Cascadia Mono", Consolas, ui-monospace, monospace;
-  /* diagram colours: one per meaning, drawn in the views and their legend, never used for UI chrome */
+  /* Speedwall Lab's accent: Verseglass's Adopting page re-points the accent, and the lines and ink that follow it, to teal */
+  --vg-accent-default: #7cd9c8; --vg-accent-hover: #a6e8dc; --vg-accent-strong: #4fbfac; --vg-text-accent: #a6e8dc; --vg-text-selected: #7cd9c8;
+  --vg-accent-soft: rgba(124, 217, 200, .1); --vg-accent-selected: rgba(124, 217, 200, .2); --vg-line-accent: var(--vg-accent-default);
+  --vg-surface-ink-1: rgba(124, 217, 200, .04); --vg-surface-ink-2: rgba(124, 217, 200, .08); --vg-surface-ink-3: rgba(124, 217, 200, .14);
+  --vg-line-subtle: rgba(124, 217, 200, .1); --vg-line-default: rgba(124, 217, 200, .16); --vg-line-control: rgba(124, 217, 200, .48); --vg-line-strong: rgba(124, 217, 200, .62);
+  --vg-shadow-glow: 0 0 8px 0 rgba(124, 217, 200, .6);
+  --vg-case-control: none; /* buttons are written in Title Case */
+  /* diagram colors: one per meaning, drawn in the views and their legend, never used for UI chrome */
   --boost: #f2a33a;       /* boost egg / boost state */
   --scm: #5aa9e6;         /* SCM sphere */
   --tvi: #7ef0c8;         /* velocity / TVI */
   --warn: #ff6a55;        /* pinned at the wall (diagram); UI status uses --vg-status-danger */
-  /* aliases onto Verseglass */
-  --bg: var(--vg-surface-ground); --panel: var(--vg-navy-900);
+  /* short names used below */
+  --bg: var(--vg-surface-ground); --panel: var(--vg-surface-panel);
   --glass: var(--vg-surface-glass); --hud: var(--vg-surface-glass-hud); --menu: var(--vg-surface-glass-menu);
   --line: var(--vg-line-subtle); --line-2: var(--vg-line-default); --line-strong: var(--vg-line-control);
   --fg: var(--vg-text-1); --fg-2: var(--vg-text-2); --muted: var(--vg-text-3);
   --accent: var(--vg-accent-default); --accent-text: var(--vg-text-accent); --accent-soft: var(--vg-accent-soft);
-  --r-lg: var(--vg-radius-lg); --r-md: var(--vg-radius-md); --r-sm: var(--vg-radius-sm);
-  --shadow: inset 0 1px 0 var(--vg-line-highlight), var(--vg-shadow-raised);
   --ease: var(--vg-ease-out);
-  --font-ui: var(--vg-font-ui); --font-data: var(--vg-font-data);
-  color-scheme: dark;
+  --font-ui: var(--vg-font-ui); --font-label: var(--vg-font-label); --font-data: var(--vg-font-data);
+  --hatch: repeating-linear-gradient(115deg, var(--vg-line-strong) 0 2px, transparent 2px 6px);
 }
-/* Verseglass modes: the OS setting or an attribute on <html>. */
-@media (prefers-reduced-transparency: reduce) { :root:not([data-vg-transparency="full"]) { --vg-surface-glass: var(--vg-navy-900); --vg-surface-glass-hud: var(--vg-navy-900); --vg-surface-glass-menu: var(--vg-navy-900); --vg-blur-panel: 0px; --vg-blur-hud: 0px; --vg-blur-menu: 0px; } }
-:root[data-vg-transparency="reduced"] { --vg-surface-glass: var(--vg-navy-900); --vg-surface-glass-hud: var(--vg-navy-900); --vg-surface-glass-menu: var(--vg-navy-900); --vg-blur-panel: 0px; --vg-blur-hud: 0px; --vg-blur-menu: 0px; }
-@media (prefers-contrast: more) { :root { --vg-line-control: var(--vg-steel-300); --vg-line-default: var(--vg-steel-400); --vg-text-3: var(--vg-steel-200); } }
-:root[data-vg-contrast="more"] { --vg-line-control: var(--vg-steel-300); --vg-line-default: var(--vg-steel-400); --vg-text-3: var(--vg-steel-200); }
-@media (prefers-reduced-motion: reduce) { :root { --vg-duration-fast: 0ms; --vg-duration-base: 0ms; --vg-duration-slow: 0ms; --vg-duration-enter: 0ms; --vg-duration-exit: 0ms; } }
+@media (prefers-contrast: more) { :root { --vg-line-control: var(--vg-steel-300); --vg-line-default: var(--vg-steel-400); } }
+/* ── the cut corner (Verseglass) ── controls clip it and draw a 1px line across it; panels draw a hairline across it */
+button, .btn, .chip, .kind, .vopts summary { position: relative; clip-path: polygon(0 0, calc(100% - var(--vg-cut-sm)) 0, 100% var(--vg-cut-sm), 100% 100%, 0 100%); }
+button::after, .btn::after, .chip::after, .kind::after, .vopts summary::after { content: ""; position: absolute; top: -1px; left: calc(100% + 1px - var(--vg-cut-sm)); width: calc(var(--vg-cut-sm) * 1.4142); height: 0;
+  border-top: 1px solid; border-top-color: inherit; transform-origin: 0 0; transform: rotate(45deg); pointer-events: none; }
+.cut, .deck, .maneuvers, .runbar, .lesson-note, .vitals, .first .fs, .caption, .vopts .vmenu, dialog, .panel > .set, .mgrid button {
+  --cut: var(--vg-cut-md); --cut-line: var(--line-2);
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%);
+  background-image: linear-gradient(225deg, transparent calc(50% - 1px), var(--cut-line) calc(50% - 1px), var(--cut-line) calc(50% + 1.5px), transparent calc(50% + 1.5px));
+  background-size: var(--cut) var(--cut); background-position: top right; background-repeat: no-repeat; background-origin: border-box; }
+.deck, .maneuvers, .vitals, dialog { --cut: var(--vg-cut-lg); }
+.runbar, .mgrid button[aria-pressed="true"], .mgrid button.up-next, .first .fs.now { --cut-line: var(--vg-line-accent); }
+/* an eyebrow's hatch mark */
+.maneuvers h3::before, .run-end .take b::before, .eyebrow::before { content: ""; flex: none; width: 16px; height: 8px; background: var(--hatch); }
 html, body { height: 100%; }
 body { background: var(--bg); color: var(--fg); font: var(--vg-weight-regular) var(--vg-text-sm)/var(--vg-leading-sm) var(--font-ui); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 a { color: var(--accent-text); text-underline-offset: 2px; }
@@ -75,132 +66,132 @@ code { font: .9em var(--font-data); color: var(--fg-2); }
 /* ── header ── */
 header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 2px 0 4px; }
 .brand { display: flex; align-items: center; gap: 12px; min-width: 0; margin-right: auto; }
-.brand-mark { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 10px;
+.brand-mark { width: 34px; height: 34px; flex: none; display: grid; place-items: center;
   background: var(--vg-surface-ink-1); border: 1px solid var(--line-2); }
 .brand-mark svg { width: 22px; height: 22px; display: block; }
 .brand-text { display: grid; gap: 1px; min-width: 0; }
 .brand-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-h1 { margin: 0; font-size: var(--vg-text-lg); line-height: var(--vg-leading-lg); font-weight: var(--vg-weight-semibold); letter-spacing: -.005em; text-wrap: balance; }
+h1 { margin: 0; font: var(--vg-weight-bold) var(--vg-text-lg)/var(--vg-leading-lg) var(--font-label); letter-spacing: var(--vg-tracking-wide); text-wrap: balance; }
 .sub { color: var(--fg-2); font-size: var(--vg-text-sm); line-height: var(--vg-leading-sm); }
 .hdr-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 /* Labels are written in Title Case. Only Verseglass eyebrows (section headings) and chips are set in caps by CSS. */
-.chip { display: inline-flex; align-items: center; gap: var(--vg-space-1); height: var(--vg-size-chip-h); padding: 0 var(--vg-space-2); border-radius: var(--vg-radius-pill); border: 1px solid var(--line-2);
-  background: var(--vg-surface-ink-1); color: var(--fg-2); font: var(--vg-weight-semibold) var(--vg-text-xs)/1 var(--font-ui); letter-spacing: var(--vg-tracking-caps); text-transform: uppercase; white-space: nowrap; }
+.chip { display: inline-flex; align-items: center; gap: var(--vg-space-2); height: var(--vg-size-chip-h); padding: 0 var(--vg-space-2); border: 1px solid var(--line-strong);
+  background-color: var(--vg-surface-raised); color: var(--fg-2); font: var(--vg-weight-semibold) var(--vg-text-xs)/1 var(--font-label); letter-spacing: var(--vg-tracking-caps); text-transform: uppercase; white-space: nowrap; }
 .chip::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
 .chip.proto { color: var(--vg-status-warn); }
 .chip.on-boost { color: var(--boost); }
 .chip.on-scm { color: var(--scm); }
-.chip.pinned { color: var(--vg-status-danger); border-color: var(--vg-status-danger); background: var(--vg-status-danger-soft); }
+.chip.pinned { color: var(--fg); } /* at the limit is the normal, taught state, not a fault: red is kept for G-LOC */
 
 /* ── buttons ── */
-.tabs { display: none; gap: var(--vg-space-1); padding: var(--vg-space-1); background: var(--vg-surface-ink-1); border-radius: var(--r-md); }
-.tabs button { flex: 1; border: 0; background: transparent; color: var(--fg-2); font-weight: var(--vg-weight-semibold); letter-spacing: 0; }
+.tabs { display: none; gap: var(--vg-space-1); padding: 0; background: var(--vg-surface-ink-1); }
+.tabs button { flex: 1; border: 0; background: transparent; color: var(--fg-2); }
 .tabs button:hover { color: var(--fg); background: var(--vg-surface-ink-2); }
-/* Verseglass button: outline at rest, accent-soft on hover, 36 px tall (small ones 28 px). */
-button, .btn { font: var(--vg-weight-medium) var(--vg-text-sm)/var(--vg-leading-sm) var(--font-ui); letter-spacing: var(--vg-tracking-wide); color: var(--fg); background: transparent; border: 1px solid var(--line-strong); border-radius: var(--r-sm); padding: 7px var(--vg-space-4); cursor: pointer; touch-action: manipulation;
+/* Verseglass button: raised fill, accent hairline, label face; 36 px tall (small ones 28 px). */
+button, .btn { font: var(--vg-weight-semibold) var(--vg-text-sm)/var(--vg-leading-sm) var(--font-label); letter-spacing: var(--vg-tracking-button); text-transform: var(--vg-case-control); color: var(--fg-2); background-color: var(--vg-surface-raised); border: 1px solid var(--line-strong); padding: 7px var(--vg-space-4); cursor: pointer; touch-action: manipulation;
   transition: background-color var(--vg-duration-fast) var(--ease), border-color var(--vg-duration-fast) var(--ease), color var(--vg-duration-fast) var(--ease), transform var(--vg-duration-fast) var(--ease); }
-button:hover, .btn:hover { border-color: var(--vg-line-accent); background: var(--accent-soft); }
-button:active { transform: translateY(1px); }
-/* one focus rule: the amber Verseglass ring, never confused with the teal selection */
-button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible, summary:focus-visible, .term:focus-visible, .kind:has(input:focus-visible) { outline: 2px solid var(--vg-focus-ring); outline-offset: 2px; }
-button[aria-pressed="true"] { border-color: var(--vg-line-accent); color: var(--accent-text); background: var(--accent-soft); }
-.tabs button[aria-selected="true"] { color: var(--fg); background: var(--vg-surface-ink-3); box-shadow: inset 0 -2px 0 var(--accent); }
+button:hover, .btn:hover { border-color: var(--vg-line-strong); color: var(--fg); }
+button:active { background-color: var(--vg-surface-ink-3); }
+/* one focus rule: the gold Verseglass ring, inside the edge so the cut corner never clips it */
+button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible, summary:focus-visible, .kind:has(input:focus-visible) { outline: 2px solid var(--vg-focus-ring); outline-offset: -2px; }
+a:focus-visible, .term:focus-visible, input[type="checkbox"]:focus-visible, .kind input:focus-visible { outline: 2px solid var(--vg-focus-ring); outline-offset: 2px; }
+button[aria-pressed="true"] { border-color: var(--vg-line-accent); color: var(--fg); background-color: var(--vg-accent-selected); }
+.tabs button[aria-selected="true"] { color: var(--vg-text-selected); background: var(--accent-soft); box-shadow: inset 0 -2px 0 var(--accent); }
 button.hdr, .btn.fb { padding: 3px var(--vg-space-3); min-height: var(--vg-size-control-sm); text-decoration: none; display: inline-flex; align-items: center; gap: var(--vg-space-2); }
-#fly, #first-go { color: var(--vg-text-on-accent); background: var(--accent); border-color: var(--accent); font-weight: var(--vg-weight-semibold); }
-#fly:hover, #first-go:hover { background: var(--vg-accent-hover); border-color: var(--vg-accent-hover); }
-#fly:active, #first-go:active { background: var(--vg-accent-strong); border-color: var(--vg-accent-strong); }
+#fly, #first-go, button.primary { color: var(--vg-text-on-accent); background-color: var(--accent); border-color: var(--accent); }
+#fly:hover, #first-go:hover, button.primary:hover { color: var(--vg-text-on-accent); background-color: var(--vg-accent-hover); border-color: var(--vg-accent-hover); }
+#fly:active, #first-go:active, button.primary:active { background-color: var(--vg-accent-strong); border-color: var(--vg-accent-strong); }
 #fly[aria-pressed="true"] { color: var(--vg-text-on-accent); }
 #ctl-open { border-color: var(--line-strong); color: var(--fg); }
 .btn.fb { border-color: transparent; background: transparent; color: var(--muted); }
 .btn.fb:hover { color: var(--fg); background: var(--accent-soft); border-color: transparent; }
-button.primary { border-color: var(--vg-line-accent); color: var(--accent-text); background: var(--accent-soft); }
+
 button.small { padding: 3px var(--vg-space-3); min-height: var(--vg-size-control-sm); font-size: var(--vg-text-xs); line-height: var(--vg-leading-xs); }
 /* First Flight: the orientation strip a newcomer sees until the first lesson has run (prefs.started). */
 .first[hidden] { display: none; }
 .first { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--vg-space-2); margin: 0 0 var(--vg-space-3); }
-.first .fs { position: relative; background: var(--vg-surface-ink-1); border: 1px solid var(--line-2); border-radius: var(--r-md); padding: var(--vg-space-3); font-size: var(--vg-text-sm); line-height: var(--vg-leading-sm); color: var(--fg-2); }
+.first .fs { position: relative; background-color: var(--vg-surface-ink-1); border: 1px solid var(--line-2); padding: var(--vg-space-3); font-size: var(--vg-text-sm); line-height: var(--vg-leading-sm); color: var(--fg-2); }
 .first .fs b { display: block; color: var(--fg); font-weight: var(--vg-weight-semibold); margin-bottom: var(--vg-space-1); }
-.first .fs.now { border-color: var(--vg-line-accent); background: var(--accent-soft); }
+.first .fs.now { border-color: var(--vg-line-accent); background-color: var(--accent-soft); }
 .first .fs .act { margin-top: var(--vg-space-2); display: flex; flex-wrap: wrap; align-items: center; gap: var(--vg-space-2) var(--vg-space-3); }
 .first .fs .keys { margin-top: var(--vg-space-2); color: var(--muted); font-size: var(--vg-text-xs); line-height: var(--vg-leading-xs); }
-.first .fs .keys kbd { margin-right: 2px; }
 #first-hide { position: absolute; right: var(--vg-space-1); top: var(--vg-space-1); padding: 3px var(--vg-space-2); min-height: var(--vg-size-control-sm); font-size: var(--vg-text-xs); line-height: var(--vg-leading-xs); color: var(--fg-2); background: none; border-color: transparent; }
 #first-hide:hover { color: var(--fg); background: var(--accent-soft); }
 @media (max-width: 820px) { .first { grid-template-columns: 1fr; } }
 /* Button hierarchy: until a lesson has run (body.fresh) the only bright button is the first lesson; Fly Full Screen is a plain button. */
-body.fresh #fly { color: var(--fg); background: transparent; border-color: var(--line-strong); font-weight: var(--vg-weight-medium); } body.fresh #fly:hover { background: var(--accent-soft); border-color: var(--vg-line-accent); }
+body.fresh #fly { color: var(--fg-2); background-color: var(--vg-surface-raised); border-color: var(--line-strong); } body.fresh #fly:hover { color: var(--fg); border-color: var(--vg-line-strong); }
 .mgrid button.up-next { border-color: var(--vg-line-accent); } .mgrid button.up-next, .mgrid button.done { padding-right: 46px; } /* room for the tag */
-.mgrid button.up-next::after { content: "Next"; position: absolute; right: var(--vg-space-3); top: var(--vg-space-3); font: var(--vg-weight-semibold) var(--vg-text-xs)/var(--vg-leading-xs) var(--font-ui); letter-spacing: var(--vg-tracking-caps); text-transform: uppercase; color: var(--accent-text); }
+.mgrid button::after { content: none; }
+.mgrid button.up-next::after, .mgrid button.done::after { left: auto; width: auto; height: auto; border: 0; transform: none; }
+.mgrid button.up-next:not([aria-pressed="true"])::after { content: "Next"; position: absolute; right: var(--vg-space-3); top: var(--vg-space-3); font: var(--vg-weight-semibold) var(--vg-text-xs)/var(--vg-leading-xs) var(--font-label); letter-spacing: var(--vg-tracking-caps); text-transform: uppercase; color: var(--accent-text); }
 .lesson-note .do-exact { color: var(--muted); }
 body.at-rest .legend { display: none; }
 /* Group 1 as three SCM / boost pairs: a header per pair, the two cards under it (blue stripe SCM, amber boost). */
 .mgrid.pairs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.pairs .pair-h { grid-column: 1 / -1; font: var(--vg-weight-semibold) var(--vg-text-xs)/var(--vg-leading-xs) var(--font-ui); color: var(--fg-2); margin: var(--vg-space-1) 0 0; }
+.pairs .pair-h { grid-column: 1 / -1; font: var(--vg-weight-semibold) var(--vg-text-xs)/var(--vg-leading-xs) var(--font-label); letter-spacing: var(--vg-tracking-wide); color: var(--fg-2); margin: var(--vg-space-1) 0 0; }
 .pairs .pair-h + .pair-h { display: none; }
-.pairs button small::before { font: var(--vg-weight-semibold) var(--vg-text-xs) var(--font-ui); letter-spacing: var(--vg-tracking-caps); margin-right: var(--vg-space-2); }
+.pairs button small::before { font: var(--vg-weight-semibold) var(--vg-text-xs) var(--font-label); letter-spacing: var(--vg-tracking-caps); margin-right: var(--vg-space-2); }
 .pairs button.scm small::before { content: "SCM"; color: var(--scm); } .pairs button.boost small::before { content: "BOOST"; color: var(--boost); }
 /* View subtitles and keys: shown at rest only (body.at-rest), so the diagram stays clear while anything moves. */
 .vsub { position: absolute; left: var(--vg-space-3); top: 44px; z-index: 2; max-width: 34%; font: var(--vg-text-xs)/var(--vg-leading-xs) var(--font-ui); color: var(--fg-2); text-shadow: 0 1px 2px rgba(0,0,0,.8); display: none; }
-.vsub .keys { display: block; margin-top: var(--vg-space-2); color: var(--fg-2); font-size: var(--vg-text-xs); } .vsub .keys kbd { margin-right: 2px; }
+.kg { display: inline-block; white-space: nowrap; margin: 2px var(--vg-space-3) 2px 0; } .kg kbd.hint { margin: 0 var(--vg-space-1) 0 0; } .kg:not(:has(kbd:not([hidden]))) { display: none; }
+.vsub .keys { display: inline-block; margin-top: var(--vg-space-2); padding: 2px 0 2px var(--vg-space-2); background: var(--hud); border: 1px solid var(--line-2); color: var(--fg-2); font-size: var(--vg-text-xs); text-shadow: none; } body.fresh .vsub .keys, .keys:not(:has(kbd:not([hidden]))):has(.kg) { display: none; }
 body.at-rest .vsub { display: block; } #v-pilot .vsub { max-width: 46%; }
 /* View options: the expert toggles in one menu, so the view toolbar shows only the view switch. */
-.vopts { position: relative; } .vopts summary { list-style: none; cursor: pointer; display: flex; align-items: center; min-height: var(--vg-size-control-sm); padding: 0 var(--vg-space-3); font: var(--vg-weight-medium) var(--vg-text-xs)/1 var(--font-ui); letter-spacing: var(--vg-tracking-wide); color: var(--fg); background: var(--hud); border: 1px solid var(--line-strong); border-radius: var(--r-sm); backdrop-filter: blur(var(--vg-blur-hud)); -webkit-backdrop-filter: blur(var(--vg-blur-hud)); }
+.vopts { position: relative; } .vopts summary { list-style: none; cursor: pointer; display: flex; align-items: center; min-height: var(--vg-size-control-sm); padding: 0 var(--vg-space-3); font: var(--vg-weight-semibold) var(--vg-text-xs)/1 var(--font-label); letter-spacing: var(--vg-tracking-button); color: var(--fg-2); background-color: var(--hud); border: 1px solid var(--line-strong); backdrop-filter: blur(var(--vg-blur-hud)); -webkit-backdrop-filter: blur(var(--vg-blur-hud)); }
 .vopts summary::-webkit-details-marker { display: none; } .vopts summary:hover { border-color: var(--vg-line-accent); } .vopts[open] summary { border-color: var(--vg-line-accent); color: var(--accent-text); box-shadow: inset 0 -2px 0 var(--accent); }
-.vopts .vmenu { position: absolute; right: 0; top: calc(100% + var(--vg-space-2)); display: flex; flex-direction: column; gap: var(--vg-space-1); padding: var(--vg-space-2); min-width: 192px; background: var(--menu); border: 1px solid var(--line-2); border-radius: var(--r-md); box-shadow: inset 0 1px 0 var(--vg-line-highlight), var(--vg-shadow-overlay); backdrop-filter: blur(var(--vg-blur-menu)) saturate(1.15); -webkit-backdrop-filter: blur(var(--vg-blur-menu)) saturate(1.15); z-index: 5; }
+.vopts .vmenu { position: absolute; right: 0; top: calc(100% + var(--vg-space-2)); display: flex; flex-direction: column; gap: var(--vg-space-1); padding: var(--vg-space-2); min-width: 192px; background-color: var(--menu); border: 1px solid var(--line-strong); box-shadow: var(--vg-shadow-overlay); backdrop-filter: blur(var(--vg-blur-menu)) saturate(1.15); -webkit-backdrop-filter: blur(var(--vg-blur-menu)) saturate(1.15); z-index: 5; }
 .vopts .vmenu button { text-align: left; background: var(--vg-surface-ink-1); border-color: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; } .vopts .vmenu button:hover { background: var(--vg-surface-ink-2); }
 .vopts .vmenu button[aria-pressed="true"]::before { content: "✓ "; color: var(--accent-text); } .vopts .vmenu button[aria-pressed="false"]::before { content: "○ "; color: var(--muted); }
 /* Readouts by stage (prefs.allReadouts shows everything): Dodge Potential and the detail row appear with group 2. */
 body.stage-0 #vt-dodge, body.stage-0 .readouts { display: none !important; }
 .ro-more { margin: var(--vg-space-2) 0 0; font: var(--vg-text-xs)/var(--vg-leading-xs) var(--font-ui); color: var(--muted); display: flex; flex-wrap: wrap; gap: var(--vg-space-2) var(--vg-space-4); align-items: center; }
 .ro-more button { padding: 3px var(--vg-space-3); min-height: var(--vg-size-control-sm); font-size: var(--vg-text-xs); line-height: var(--vg-leading-xs); } body:not(.stage-0) .ro-more { display: none; }
-.legend .lg-chaser::before { width: 0; height: 0; border: 5px solid transparent; border-top: 8px solid var(--warn); border-radius: 0; margin-top: 4px; }
+.legend .lg-edge::before { width: 0; height: 0; border: 5px solid transparent; border-left: 8px solid var(--tvi); border-radius: 0; margin-right: 2px; }
+.legend .lg-chaser::before { width: 0; height: 0; border: 5px solid transparent; border-top: 8px solid var(--warn); margin-top: 4px; }
 
 /* Glossary terms: dotted underline, definition on hover, focus or tap (one source: GLOSSARY in the script). */
-.term { border-bottom: 1px dotted var(--accent-text); cursor: help; position: relative; text-decoration: none; font-style: inherit; outline-offset: 2px; }
-.term::after { content: attr(data-def); position: absolute; left: 0; top: calc(100% + 6px); z-index: 20; width: max-content; max-width: min(44ch, 80vw); padding: var(--vg-space-2) var(--vg-space-3); border-radius: var(--r-sm); border: 1px solid var(--line-2); background: var(--vg-navy-900); color: var(--fg); font: var(--vg-weight-regular) var(--vg-text-xs)/var(--vg-leading-xs) var(--font-ui); box-shadow: inset 0 1px 0 var(--vg-line-highlight), var(--vg-shadow-overlay); pointer-events: none; display: none; }
-.term:hover::after, .term:focus-visible::after, .term:focus::after { display: block; } /* display, not visibility: a hidden definition must not widen the page */
-.term.right::after { left: auto; right: 0; }
+.term { border-bottom: 1px dotted var(--accent-text); cursor: help; text-decoration: none; font-style: inherit; }
+#tip { margin: 0; position: fixed; z-index: 30; max-width: min(44ch, 80vw); padding: var(--vg-space-2) var(--vg-space-3); border: 1px solid var(--line-strong); background: var(--menu); color: var(--fg); font: var(--vg-weight-regular) var(--vg-text-xs)/var(--vg-leading-xs) var(--font-ui); box-shadow: var(--vg-shadow-overlay); pointer-events: none; }
 /* Lesson end: takeaway, your turn, next */
 .run-end { order: 3; flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: var(--vg-space-2) var(--vg-space-4); font-size: var(--vg-text-sm); line-height: var(--vg-leading-sm); }
 .run-end:empty { display: none; }
 .run-end .take { flex-basis: 100%; color: var(--fg); }
-.run-end .take b { display: inline-flex; align-items: center; gap: var(--vg-space-2); font: var(--vg-weight-semibold) var(--vg-text-xs)/var(--vg-leading-xs) var(--font-ui); letter-spacing: var(--vg-tracking-caps); text-transform: uppercase; color: var(--accent-text); margin-right: var(--vg-space-2); }
-.run-end .take b::before { content: ""; width: 12px; height: 2px; border-radius: 1px; background: var(--accent); }
+.run-end .take b { display: inline-flex; align-items: center; gap: var(--vg-space-2); font: var(--vg-weight-semibold) var(--vg-text-xs)/var(--vg-leading-xs) var(--font-label); letter-spacing: var(--vg-tracking-caps); text-transform: uppercase; color: var(--accent-text); margin-right: var(--vg-space-2); }
 .run-end .try { color: var(--fg-2); }
 .run-end .try kbd { margin: 0 1px; }
 .run-end button { padding: 3px var(--vg-space-3); min-height: var(--vg-size-control-sm); font-size: var(--vg-text-xs); line-height: var(--vg-leading-xs); }
 .run-end .next { border-color: var(--vg-line-accent); color: var(--accent-text); background: var(--accent-soft); }
-.mgrid button.done::after { content: "✓"; position: absolute; right: var(--vg-space-3); top: var(--vg-space-3); font: var(--vg-weight-semibold) var(--vg-text-xs)/var(--vg-leading-xs) var(--font-data); color: var(--accent-text); }
+.mgrid button.done::after { content: "✓"; right: var(--vg-space-3); top: var(--vg-space-3); font: var(--vg-weight-semibold) var(--vg-text-xs)/var(--vg-leading-xs) var(--font-data); color: var(--accent-text); }
 .mgrid button.done { color: var(--fg-2); }
 
 
 /* ── views ── */
 .views { display: grid; grid-template-columns: 1fr 1fr; gap: var(--vg-space-4); }
-.view { position: relative; height: clamp(300px, 56vh, 580px); background: radial-gradient(120% 90% at 50% 40%, var(--vg-navy-900), var(--vg-navy-950) 75%); border: 1px solid var(--line-2); border-radius: var(--r-lg); overflow: hidden; min-width: 0; box-shadow: var(--shadow); }
-.view::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 1px 0 var(--vg-line-highlight); z-index: 3; }
+.view { position: relative; height: clamp(300px, 56vh, 580px); background: radial-gradient(120% 90% at 50% 40%, var(--vg-navy-900), var(--vg-navy-950) 75%); border: 1px solid var(--line-2); overflow: hidden; min-width: 0; }
+.view::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 3; }
 .view[data-hidden="true"] { display: none; }
 .vtitle, .vtools, .caption, .inset { z-index: 2; }
 .view canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 .view .overlay { position: absolute; inset: 0; pointer-events: none; }
 /* view chrome sits on HUD glass over the 3D view: one blur per element, text-1 and text-2 only */
-.vtitle { position: absolute; left: var(--vg-space-3); top: var(--vg-space-3); display: inline-flex; align-items: center; gap: var(--vg-space-2); height: var(--vg-size-control-sm); font: var(--vg-weight-semibold) var(--vg-text-xs)/1 var(--font-ui); color: var(--fg);
-  padding: 0 var(--vg-space-3); border-radius: var(--vg-radius-pill); background: var(--hud); border: 1px solid var(--line-2); backdrop-filter: blur(var(--vg-blur-hud)); -webkit-backdrop-filter: blur(var(--vg-blur-hud)); }
+.vtitle { position: absolute; left: var(--vg-space-3); top: var(--vg-space-3); display: inline-flex; align-items: center; gap: var(--vg-space-2); height: var(--vg-size-control-sm); font: var(--vg-weight-semibold) var(--vg-text-xs)/1 var(--font-label); color: var(--fg);
+  padding: 0 var(--vg-space-3); background: var(--hud); border: 1px solid var(--line-2); backdrop-filter: blur(var(--vg-blur-hud)); -webkit-backdrop-filter: blur(var(--vg-blur-hud)); }
 .vtitle::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--boost); }
 #v-pilot .vtitle::before { background: var(--tvi); }
 /* desktop: the right-hand view is Cockpit or Top-Down, picked with this switch, which also names it (the Speed Egg stays on the left) */
 .vswitch { position: absolute; left: var(--vg-space-3); top: var(--vg-space-3); z-index: 2; }
-.vswitch button { font: var(--vg-weight-medium) var(--vg-text-xs)/var(--vg-leading-xs) var(--font-ui); padding: 3px var(--vg-space-3); }
+.vswitch button { font: var(--vg-weight-semibold) var(--vg-text-xs)/var(--vg-leading-xs) var(--font-label); padding: 3px var(--vg-space-3); }
 #v-pilot .vtitle, #v-slice .vtitle { display: none; }
 .vtools { position: absolute; right: var(--vg-space-3); top: var(--vg-space-3); display: flex; gap: var(--vg-space-2); flex-wrap: wrap; justify-content: flex-end; pointer-events: auto; max-width: 80%; }
-.vtools button { padding: 3px var(--vg-space-3); min-height: var(--vg-size-control-sm); font-size: var(--vg-text-xs); line-height: var(--vg-leading-xs); background: var(--hud); backdrop-filter: blur(var(--vg-blur-hud)); -webkit-backdrop-filter: blur(var(--vg-blur-hud)); }
-.vtools button:hover { border-color: var(--vg-line-accent); }
-.caption { position: absolute; left: var(--vg-space-3); right: var(--vg-space-3); bottom: var(--vg-space-3); font-size: var(--vg-text-sm); line-height: var(--vg-leading-sm); color: var(--fg); background: var(--hud); border: 1px solid var(--line-2); border-radius: var(--r-md); padding: var(--vg-space-2) var(--vg-space-3); box-shadow: inset 0 1px 0 var(--vg-line-highlight); backdrop-filter: blur(var(--vg-blur-hud)); -webkit-backdrop-filter: blur(var(--vg-blur-hud)); }
+.vtools button { padding: 3px var(--vg-space-3); min-height: var(--vg-size-control-sm); font-size: var(--vg-text-xs); line-height: var(--vg-leading-xs); background-color: var(--hud); }
+.caption { position: absolute; left: var(--vg-space-3); right: var(--vg-space-3); bottom: var(--vg-space-3); font-size: var(--vg-text-sm); line-height: var(--vg-leading-sm); color: var(--fg); background-color: var(--hud); border: 1px solid var(--line-2); padding: var(--vg-space-2) var(--vg-space-3); backdrop-filter: blur(var(--vg-blur-hud)); -webkit-backdrop-filter: blur(var(--vg-blur-hud)); }
 .caption:empty, .caption[data-empty="true"] { display: none; }
 /* the running lesson, under the live line: Do / See, then a Details toggle for the caveats and sources */
 .cap-lesson { display: grid; gap: var(--vg-space-1); margin-top: var(--vg-space-2); padding-top: var(--vg-space-2); border-top: 1px solid var(--line); font-size: var(--vg-text-sm); line-height: var(--vg-leading-sm); }
 .cap-lesson:empty { display: none; }
 .cap-lesson .do, .cap-lesson .see, .lesson-note .do, .lesson-note .see { display: block; }
-.cap-lesson b, .lesson-note b, details.more-d summary { font: var(--vg-weight-semibold) var(--vg-text-xs) var(--font-ui); color: var(--fg-2); margin-right: var(--vg-space-2); }
+.cap-lesson b, .lesson-note b, details.more-d summary { font: var(--vg-weight-semibold) var(--vg-text-xs) var(--font-label); color: var(--fg-2); margin-right: var(--vg-space-2); }
 .cap-lesson .see b, .lesson-note .see b { color: var(--accent-text); }
 .cap-lesson .see, .lesson-note .see { color: var(--accent-text); }
 .cap-dodge { font-weight: var(--vg-weight-semibold); color: var(--fg); }
@@ -211,23 +202,21 @@ details.more-d > span { display: block; color: var(--fg-2); font-size: var(--vg-
 /* long lesson notes scroll inside the caption instead of covering the view */
 .caption { box-sizing: border-box; max-height: 46%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 #v-egg .caption { left: 172px; }
-/* segmented switch: a Verseglass tab strip on HUD glass */
-.seg { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--hud); backdrop-filter: blur(var(--vg-blur-hud)); -webkit-backdrop-filter: blur(var(--vg-blur-hud)); }
-.seg button { border: 0; border-radius: 6px; background: transparent; color: var(--fg-2); backdrop-filter: none; -webkit-backdrop-filter: none; } .seg button:hover { color: var(--fg); background: var(--vg-surface-ink-2); }
-/* on-state that isn't colour alone: a filled background and an underline bar */
-.seg button[aria-pressed="true"], .vtools button[aria-pressed="true"] { color: var(--fg); background: var(--vg-surface-ink-3); box-shadow: inset 0 -2px 0 var(--accent); }
-.vtools button[aria-pressed="true"] { background: var(--hud); border-color: var(--vg-line-accent); }
+/* segmented switch: Verseglass seg buttons */
+.seg { display: inline-flex; gap: var(--vg-space-1); }
+/* on-state that isn't color alone: a filled background, a bright border and an underline rail */
+.seg button[aria-pressed="true"], .vtools button[aria-pressed="true"] { color: var(--fg); background-image: linear-gradient(var(--vg-accent-selected), var(--vg-accent-selected)); box-shadow: inset 0 -2px 0 var(--accent); }
 .lbl { position: absolute; transform: translate(-50%, -50%); font: var(--vg-weight-medium) var(--vg-text-xs) var(--font-data); font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--fg-2); text-shadow: 0 0 4px #05080f, 0 1px 2px #05080f; }
 /* text labels sit on a small dark pill so they stay readable over the egg's rings and rim (the TVI icon has no text) */
-.lbl:not(:empty):not(:has(svg)) { padding: 2px var(--vg-space-2); border-radius: var(--vg-radius-pill); background: var(--hud); }
+.lbl:not(:empty):not(:has(svg)) { padding: 2px var(--vg-space-2); background: var(--hud); }
 .lbl.boost { color: var(--boost); } .lbl.scm { color: var(--scm); } .lbl.tvi { color: var(--tvi); } .lbl.room { color: var(--fg); } .lbl.tgt { color: var(--warn); margin-top: -16px; }
-.view canvas.inset { position: absolute; inset: auto; left: 10px; bottom: 36px; width: 150px; height: 150px; touch-action: auto; border: 1px solid var(--line-2); border-radius: var(--r-md); background: var(--hud); }
+.view canvas.inset { position: absolute; inset: auto; left: 10px; bottom: 36px; width: 150px; height: 150px; touch-action: auto; border: 1px solid var(--line-2); background: var(--hud); }
 .view canvas.inset.pos { left: auto; right: 10px; bottom: auto; top: 52px; width: 176px; height: 136px; }
 #slice-big { position: absolute; inset: 0; width: 100%; height: 100%; }
 
 /* ── legend ── */
 .legend { display: flex; flex-wrap: wrap; gap: var(--vg-space-2); font: var(--vg-text-xs)/var(--vg-leading-xs) var(--font-ui); color: var(--fg-2); margin-bottom: -4px; }
-.legend span { display: inline-flex; align-items: center; padding: var(--vg-space-1) var(--vg-space-3) var(--vg-space-1) var(--vg-space-2); border-radius: var(--vg-radius-pill); background: var(--vg-surface-ink-1); border: 1px solid var(--line-2); }
+.legend span { display: inline-flex; align-items: center; padding: var(--vg-space-1) var(--vg-space-3) var(--vg-space-1) var(--vg-space-2); background: var(--vg-surface-ink-1); border: 1px solid var(--line-2); }
 .legend span::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: var(--vg-space-2); flex: none; }
 .legend .lg-ring::before { border: 1.5px solid var(--fg); background: none; }
 .legend .lg-tvi::before { border: 1.5px solid var(--tvi); background: none; }
@@ -240,9 +229,10 @@ details.more-d > span { display: block; color: var(--fg-2); font-size: var(--vg-
    tabular slots so a 60 Hz update never reflows the tile. */
 .vitals { display: grid; grid-template-columns: repeat(auto-fit, minmax(148px, 1fr)); gap: var(--vg-space-2); margin-top: var(--vg-space-3); }
 .readouts { display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: var(--vg-space-2); }
-.vt, .ro { position: relative; background: var(--glass); border: 1px solid var(--line-2); border-radius: var(--r-md); padding: var(--vg-space-2) var(--vg-space-3); min-width: 0; box-shadow: var(--shadow); }
+.vt, .ro { position: relative; background: var(--glass); border: 1px solid var(--line-2); padding: var(--vg-space-2) var(--vg-space-3); min-width: 0; }
 .vt[title], .ro[title] { cursor: help; }
-.vt b, .ro b { display: block; font: var(--vg-weight-semibold) var(--vg-text-xs)/var(--vg-leading-xs) var(--font-ui); color: var(--fg-2); margin-bottom: var(--vg-space-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vt b.term { width: fit-content; }
+.vt b, .ro b { display: block; font: var(--vg-weight-semibold) var(--vg-text-xs)/var(--vg-leading-xs) var(--font-label); letter-spacing: var(--vg-tracking-wide); color: var(--fg-2); margin-bottom: var(--vg-space-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .vt .num, .ro .num { display: inline-block; min-width: 3ch; text-align: right; white-space: nowrap; font: var(--vg-weight-medium) var(--vg-text-lg)/var(--vg-leading-lg) var(--font-data); font-variant-numeric: tabular-nums; }
 .vt .num { font-size: var(--vg-text-lg); }
 .vt .chip, .ro .chip { margin-top: var(--vg-space-1); }
@@ -251,32 +241,31 @@ details.more-d > span { display: block; color: var(--fg-2); font-size: var(--vg-
 .vt.key .num { font-size: var(--vg-text-xl); line-height: var(--vg-leading-xl); }
 .vt small, .ro small { color: var(--fg-2); font: var(--vg-weight-regular) var(--vg-text-xs) var(--font-data); margin-left: var(--vg-space-1); }
 .vt small.vt-sub, .ro small.ro-sub { display: block; margin: var(--vg-space-1) 0 0; min-height: var(--vg-leading-xs); font: var(--vg-weight-medium) var(--vg-text-xs)/var(--vg-leading-xs) var(--font-ui); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tank { position: relative; height: var(--vg-size-track-h); background: var(--vg-surface-ink-3); border-radius: 2px; margin-top: var(--vg-space-2); overflow: hidden; }
+.tank { position: relative; height: var(--vg-size-track-h); background: var(--vg-surface-ink-3); margin-top: var(--vg-space-2); overflow: hidden; }
 .tank::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 25%; background: rgba(255,106,85,.3); }
-.tank i { position: relative; display: block; height: 100%; width: 100%; background: var(--boost); border-radius: 2px; }
+.tank i { position: relative; display: block; height: 100%; width: 100%; background: var(--boost); }
 .tank i.locked { background: var(--warn); }
 #r-gloc.warn { color: var(--vg-status-danger); }
 /* Sideways Room: the egg's cross-section at your forward speed, and where you sit in it */
-.roombar { position: relative; height: var(--vg-size-track-h); background: var(--vg-surface-ink-3); border-radius: 2px; margin-top: var(--vg-space-2); }
-.roombar i { position: absolute; top: 0; bottom: 0; background: rgba(231,237,245,.45); border-radius: 2px; }
-.roombar b { position: absolute; top: -4px; width: 3px; height: 12px; margin: 0 0 0 -1.5px; background: var(--tvi); border-radius: 1px; overflow: visible; }
+.roombar { position: relative; height: var(--vg-size-track-h); background: var(--vg-surface-ink-3); margin-top: var(--vg-space-2); }
+.roombar i { position: absolute; top: 0; bottom: 0; background: rgba(231,237,245,.45); }
+.roombar b { position: absolute; top: -4px; width: 3px; height: 12px; margin: 0 0 0 -1.5px; background: var(--tvi); overflow: visible; }
 /* Dodge Potential: a bar scaled to the table's maximum, white when full and warn red when collapsed */
-.dodgebar { position: relative; height: var(--vg-size-track-h); background: var(--vg-surface-ink-3); border-radius: 2px; margin-top: var(--vg-space-2); overflow: hidden; }
-.dodgebar i { display: block; height: 100%; width: 0; border-radius: 2px; background: var(--dodge, var(--fg)); transition: width .12s linear, background-color var(--vg-duration-slow) var(--ease); }
+.dodgebar { position: relative; height: var(--vg-size-track-h); background: var(--vg-surface-ink-3); margin-top: var(--vg-space-2); overflow: hidden; }
+.dodgebar i { display: block; height: 100%; width: 0; background: var(--dodge, var(--fg)); transition: width .12s linear, background-color var(--vg-duration-slow) var(--ease); }
 
 /* ── lessons ── */
-.maneuvers { display: grid; gap: var(--vg-space-2); background: var(--glass); border: 1px solid var(--line-2); border-radius: var(--r-lg); padding: var(--vg-space-4); box-shadow: var(--shadow); }
+.maneuvers { display: grid; gap: var(--vg-space-2); background-color: var(--glass); border: 1px solid var(--line-2); padding: var(--vg-space-4); }
 .lessons-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--vg-space-1) var(--vg-space-4); }
-.maneuvers h2 { margin: 0; font-size: var(--vg-text-lg); line-height: var(--vg-leading-lg); font-weight: var(--vg-weight-semibold); letter-spacing: -.005em; text-wrap: balance; }
+.maneuvers h2 { margin: 0; font: var(--vg-weight-bold) var(--vg-text-lg)/var(--vg-leading-lg) var(--font-label); letter-spacing: var(--vg-tracking-wide); text-wrap: balance; }
 .ranges { display: block; color: var(--fg); font-variant-numeric: tabular-nums; }
 .lessons-how { margin: 0; color: var(--fg-2); font-size: var(--vg-text-sm); line-height: var(--vg-leading-sm); }
 /* a group's one-line intro (Brief B writes them), under its heading and above its cards */
 .maneuvers h3 + .lessons-how { margin: 0 0 var(--vg-space-1); color: var(--fg-2); max-width: 90ch; }
-/* lesson group headings are Verseglass eyebrows: accent tick, caps label, hairline */
-.maneuvers h3 { margin: var(--vg-space-3) 0 0; font: var(--vg-weight-semibold) var(--vg-text-xs)/var(--vg-leading-xs) var(--font-ui); letter-spacing: var(--vg-tracking-caps); text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: var(--vg-space-2); }
-.maneuvers h3::before { content: ""; flex: none; width: 12px; height: 2px; border-radius: 1px; background: var(--accent); }
+/* lesson group headings are Verseglass eyebrows: hatch mark, caps label, hairline */
+.maneuvers h3 { margin: var(--vg-space-3) 0 0; font: var(--vg-weight-semibold) var(--vg-text-xs)/var(--vg-leading-xs) var(--font-label); letter-spacing: var(--vg-tracking-caps); text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: var(--vg-space-2); }
 .maneuvers h3::after { content: ""; flex: 1; height: 1px; background: var(--line); }
-.lesson-note { display: block; margin: var(--vg-space-3) 0 0; font-size: var(--vg-text-sm); line-height: var(--vg-leading-sm); color: var(--fg); background: var(--glass); border: 1px solid var(--line-2); border-radius: var(--r-md); padding: var(--vg-space-3) var(--vg-space-4); }
+.lesson-note { display: block; margin: var(--vg-space-3) 0 0; font-size: var(--vg-text-sm); line-height: var(--vg-leading-sm); color: var(--fg); background-color: var(--glass); border: 1px solid var(--line-2); padding: var(--vg-space-3) var(--vg-space-4); }
 .lesson-note .cap-dodge { font-weight: var(--vg-weight-semibold); color: var(--fg); }
 .lesson-note .do, .lesson-note .see { margin-bottom: var(--vg-space-1); }
 .mgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(208px, 1fr)); gap: var(--vg-space-2); }
@@ -285,23 +274,23 @@ details.more-d > span { display: block; color: var(--fg-2); font-size: var(--vg-
    six-column row of compact cards. Phones keep their own layout (below). */
 @media (min-width: 980px) and (min-height: 541px) {
   .stage { margin-bottom: -14px; } /* the readouts row joins the Vitals as one panel */
-  .vitals { display: flex; gap: 0; margin-top: var(--vg-space-3); background: var(--glass); border: 1px solid var(--line-2); border-radius: var(--r-md) var(--r-md) 0 0; box-shadow: inset 0 1px 0 var(--vg-line-highlight); overflow: hidden; }
-  .vitals .vt { flex: 1 1 0; background: none; border: 0; border-radius: 0; box-shadow: none; padding: var(--vg-space-2) var(--vg-space-3); }
+  .vitals { display: flex; gap: 0; margin-top: var(--vg-space-3); background-color: var(--glass); border: 1px solid var(--line-2); overflow: hidden; }
+  .vitals .vt { flex: 1 1 0; background: none; border: 0; box-shadow: none; padding: var(--vg-space-2) var(--vg-space-3); }
   .vitals .vt + .vt { border-left: 1px solid var(--line); }
   .vitals .vt.key { flex-grow: 1.35; border: 0; background: var(--accent-soft); box-shadow: inset 0 -2px 0 var(--accent); }
   .vitals .vt-mode { flex: 0 0 auto; min-width: 150px; }
   .vt b { margin-bottom: 0; } .vt .num { font-size: var(--vg-text-lg); } .vt.key .num { font-size: var(--vg-text-xl); line-height: var(--vg-leading-lg); }
   .vt .tank, .vt .roombar, .vt .dodgebar { margin-top: var(--vg-space-1); }
   .vitals small.vt-sub { position: absolute; right: var(--vg-space-3); top: var(--vg-space-2); margin: 0; min-height: 0; max-width: 60%; font-size: var(--vg-text-xs); line-height: var(--vg-leading-xs); } /* beside the label, not a third line */
-  .readouts { display: flex; flex-wrap: wrap; gap: 0; background: var(--vg-navy-900); border: 1px solid var(--line-2); border-top: 1px solid var(--line); border-radius: 0 0 var(--r-md) var(--r-md); }
-  .readouts .ro { flex: 1 1 auto; display: flex; align-items: baseline; gap: var(--vg-space-2); background: none; border: 0; border-radius: 0; box-shadow: none; padding: var(--vg-space-1) var(--vg-space-3); }
+  .readouts { display: flex; flex-wrap: wrap; gap: 0; background: var(--vg-navy-900); border: 1px solid var(--line-2); border-top: 1px solid var(--line); }
+  .readouts .ro { flex: 1 1 auto; display: flex; align-items: baseline; gap: var(--vg-space-2); background: none; border: 0; box-shadow: none; padding: var(--vg-space-1) var(--vg-space-3); }
   .readouts .ro + .ro { border-left: 1px solid var(--line); }
   .ro b { margin: 0; } .ro .num { font-size: var(--vg-text-sm); line-height: var(--vg-leading-sm); min-width: 2.5ch; } .ro small { margin-left: 0; }
   .ro .tank { flex: 0 0 48px; margin: 0; align-self: center; }
   .runbar, .lesson-note { margin-top: 0; }
   .lesson-note { padding: var(--vg-space-2) var(--vg-space-4); }
   .legend { gap: var(--vg-space-1) var(--vg-space-5); margin: -4px 0 0; }
-  .legend span { padding: 0; background: none; border: 0; border-radius: 0; }
+  .legend span { padding: 0; background: none; border: 0; }
   .maneuvers { grid-template-columns: auto minmax(0, 1fr); column-gap: var(--vg-space-4); row-gap: var(--vg-space-2); padding: var(--vg-space-3) var(--vg-space-4) var(--vg-space-4); }
   .maneuvers > .lessons-head, .maneuvers > .mgrid { grid-column: 1 / -1; }
   .maneuvers h3 { margin: var(--vg-space-2) 0 0; } .maneuvers h3::after { display: none; }
@@ -311,32 +300,32 @@ details.more-d > span { display: block; color: var(--fg-2); font-size: var(--vg-
   .mgrid button { padding: var(--vg-space-2) var(--vg-space-3); }
   .mgrid button small { margin-top: 2px; }
 }
-.mgrid button { position: relative; text-align: left; font-weight: var(--vg-weight-semibold); font-size: var(--vg-text-sm); line-height: var(--vg-leading-sm); letter-spacing: 0; padding: var(--vg-space-3); min-height: var(--vg-size-touch); color: var(--fg); border-color: var(--line-2); background: var(--vg-surface-ink-1); border-radius: var(--r-md); }
-.mgrid button:hover { border-color: var(--line-strong); background: var(--vg-surface-ink-2); }
+.mgrid button { position: relative; text-align: left; font-weight: var(--vg-weight-semibold); font-size: var(--vg-text-sm); line-height: var(--vg-leading-sm); font-family: var(--font-ui); letter-spacing: 0; padding: var(--vg-space-3); min-height: var(--vg-size-touch); color: var(--fg); border-color: var(--line-2); background-color: var(--vg-surface-ink-1); }
+.mgrid button:hover { --cut-line: var(--line-strong); border-color: var(--line-strong); background-color: var(--vg-surface-ink-2); }
 .mgrid button small { display: block; font-weight: var(--vg-weight-regular); color: var(--fg-2); font-size: var(--vg-text-xs); line-height: var(--vg-leading-xs); margin-top: var(--vg-space-1); }
-.mgrid button[aria-pressed="true"] { color: var(--fg); border-color: var(--vg-line-accent); background:
-  linear-gradient(var(--accent), var(--accent)) top left / 12px 2px no-repeat, linear-gradient(var(--accent), var(--accent)) top left / 2px 12px no-repeat,
-  linear-gradient(var(--accent), var(--accent)) bottom right / 12px 2px no-repeat, linear-gradient(var(--accent), var(--accent)) bottom right / 2px 12px no-repeat, var(--accent-soft); }
+.mgrid button[aria-pressed="true"] { color: var(--fg); border-color: var(--vg-line-accent); background-color: var(--vg-accent-selected); }
+.mgrid button[aria-pressed="true"]::before { color: var(--accent-text); }
 .mgrid button[aria-pressed="true"] small { color: var(--fg-2); }
 /* the running maneuver */
-.runbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--vg-space-2) var(--vg-space-3); background: var(--glass); border: 1px solid var(--vg-line-accent); border-radius: var(--r-md); padding: var(--vg-space-2) var(--vg-space-2) var(--vg-space-2) var(--vg-space-3); margin-top: var(--vg-space-3); font-size: var(--vg-text-sm); line-height: var(--vg-leading-sm); box-shadow: var(--shadow); }
-.run-name { font-weight: var(--vg-weight-semibold); color: var(--accent-text); } .run-msg { color: var(--fg-2); }
-.run-prog { flex: 1 1 80px; height: var(--vg-size-track-h); background: var(--vg-surface-ink-3); border-radius: 2px; overflow: hidden; min-width: 60px; } .run-prog i { display: block; height: 100%; width: 0; background: var(--accent); }
+.runbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--vg-space-2) var(--vg-space-3); background-color: var(--glass); border: 1px solid var(--vg-line-accent); padding: var(--vg-space-2) var(--vg-space-2) var(--vg-space-2) var(--vg-space-3); margin-top: var(--vg-space-3); font-size: var(--vg-text-sm); line-height: var(--vg-leading-sm); }
+.run-name { font-weight: var(--vg-weight-semibold); color: var(--accent-text); } .run-msg { color: var(--fg); } .run-msg .do-exact { color: var(--muted); }
+.run-prog { flex: 1 1 80px; height: var(--vg-size-track-h); background: var(--vg-surface-ink-3); overflow: hidden; min-width: 60px; } .run-prog i { display: block; height: 100%; width: 0; background: var(--accent); }
 .run-result { order: 2; flex-basis: 100%; display: flex; flex-wrap: wrap; gap: var(--vg-space-1) var(--vg-space-5); font-family: var(--font-data); font-variant-numeric: tabular-nums; font-size: var(--vg-text-sm); color: var(--fg); } .run-result:empty { display: none; }
 .run-result .lead { flex-basis: 100%; font: var(--vg-weight-semibold) var(--vg-text-md)/var(--vg-leading-md) var(--font-ui); color: var(--accent-text); }
-.run-result b { display: inline-block; font: var(--vg-weight-semibold) var(--vg-text-xs) var(--font-ui); color: var(--accent-text); margin-right: var(--vg-space-2); }
+.run-result b { display: inline-block; font: var(--vg-weight-semibold) var(--vg-text-xs) var(--font-label); color: var(--accent-text); margin-right: var(--vg-space-2); }
 
 /* ── control deck ── */
-.deck { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--vg-space-5); align-items: start; background: var(--glass); border: 1px solid var(--line-2); border-radius: var(--r-lg); padding: var(--vg-space-4); box-shadow: var(--shadow); }
+.deck { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--vg-space-5); align-items: start; background-color: var(--glass); border: 1px solid var(--line-2); padding: var(--vg-space-4); }
+.deck-h { margin: 0; } .deck > .deck-h { grid-column: 1 / -1; }
 .dock { display: grid; grid-template-columns: auto auto auto; gap: 16px; align-items: start; }
 .dock-btns { display: grid; gap: 8px; align-content: start; min-width: 156px; }
 .roll-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .panel { display: grid; gap: 12px; min-width: 0; align-content: start; }
-.panel > .set { padding: var(--vg-space-3); background: var(--vg-surface-ink-1); border: 1px solid var(--line); border-radius: var(--r-md); }
-kbd.hint { font: var(--vg-weight-medium) var(--vg-text-xs)/1 var(--font-data); border: 1px solid var(--line-2); border-radius: var(--vg-radius-xs); padding: 1px 5px; margin-left: var(--vg-space-2); color: var(--muted); background: none; vertical-align: 1px; white-space: nowrap; }
+.panel > .set { padding: var(--vg-space-3); background-color: var(--vg-surface-ink-1); border: 1px solid var(--line); }
+kbd.hint { font: var(--vg-weight-medium) var(--vg-text-xs)/1 var(--font-data); border: 1px solid var(--line-2); padding: 1px 5px; margin-left: var(--vg-space-2); color: var(--muted); background: none; vertical-align: 1px; white-space: nowrap; }
 #boost kbd.hint { color: inherit; border-color: currentColor; }
 body.no-shortcuts kbd.sc { display: none; }
-.ctl-label { font: var(--vg-weight-semibold) var(--vg-text-xs)/var(--vg-leading-xs) var(--font-ui); color: var(--fg-2); text-align: center; }
+.ctl-label { font: var(--vg-weight-semibold) var(--vg-text-xs)/var(--vg-leading-xs) var(--font-label); letter-spacing: var(--vg-tracking-wide); color: var(--fg-2); text-align: center; }
 .throttle { display: grid; justify-items: center; gap: 4px; }
 #thr { writing-mode: vertical-lr; direction: rtl; width: 34px; height: 170px; accent-color: var(--boost); }
 .thr-val { font: var(--vg-weight-medium) var(--vg-text-sm) var(--font-data); font-variant-numeric: tabular-nums; color: var(--fg-2); }
@@ -352,7 +341,10 @@ body.no-shortcuts kbd.sc { display: none; }
 #boost:hover { background: rgba(242, 163, 58, 0.14); }
 #boost.active { background: var(--boost); color: var(--vg-text-on-accent); }
 label.tog { display: inline-flex; gap: var(--vg-space-2); align-items: center; color: var(--fg-2); font-size: var(--vg-text-sm); line-height: var(--vg-leading-sm); cursor: pointer; }
-label.tog input { accent-color: var(--accent); }
+label.tog input[type="checkbox"] { appearance: none; -webkit-appearance: none; position: relative; flex: none; box-sizing: border-box; width: var(--vg-size-switch-w); height: var(--vg-size-switch-h); margin: 0; border: 1px solid var(--line-strong); border-radius: var(--vg-radius-pill); background: transparent; cursor: pointer; transition: background-color var(--vg-duration-base) var(--ease), border-color var(--vg-duration-base) var(--ease); }
+label.tog input[type="checkbox"]::before { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--vg-text-disabled); transition: transform var(--vg-duration-base) var(--ease), background-color var(--vg-duration-base) var(--ease); }
+label.tog input[type="checkbox"]:checked { background: var(--vg-status-ok-soft); border-color: var(--vg-status-ok); }
+label.tog input[type="checkbox"]:checked::before { transform: translateX(16px); background: var(--vg-status-ok); }
 .thr-track { position: relative; }
 .thr-track::after { content: ""; position: absolute; left: -4px; right: -4px; top: 50%; height: 2px; background: var(--fg); opacity: .55; pointer-events: none; }
 .thr-track.detent::after { background: var(--accent); opacity: 1; }
@@ -360,10 +352,15 @@ label.tog input { accent-color: var(--accent); }
 .keytable span:nth-child(odd) { text-align: right; white-space: nowrap; }
 details.more summary { cursor: pointer; color: var(--fg-2); font-size: var(--vg-text-sm); }
 .set { display: grid; grid-template-columns: auto 1fr auto; gap: var(--vg-space-2) var(--vg-space-3); align-items: center; font-size: var(--vg-text-xs); line-height: var(--vg-leading-xs); color: var(--fg-2); }
-.set input[type=range] { accent-color: var(--accent); min-width: 0; width: 100%; }
+.set input[type="range"] { -webkit-appearance: none; appearance: none; min-width: 0; width: 100%; height: var(--vg-size-control-sm); margin: 0; background: transparent; cursor: pointer; }
+.set input[type="range"]::-webkit-slider-runnable-track { height: var(--vg-size-track-h); background: linear-gradient(to right, var(--accent) 0 var(--fill, 50%), var(--vg-meter-track) var(--fill, 50%) 100%); }
+.set input[type="range"]::-moz-range-track { height: var(--vg-size-track-h); background: var(--vg-meter-track); }
+.set input[type="range"]::-moz-range-progress { height: var(--vg-size-track-h); background: var(--accent); }
+.set input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: var(--vg-size-thumb); height: var(--vg-size-thumb); margin-top: -6px; border-radius: 50%; border: 0; background: var(--accent); }
+.set input[type="range"]::-moz-range-thumb { width: var(--vg-size-thumb); height: var(--vg-size-thumb); border-radius: 50%; border: 0; background: var(--accent); }
 .set output { font: var(--vg-weight-medium) var(--vg-text-xs) var(--font-data); font-variant-numeric: tabular-nums; color: var(--fg); }
 .keys { color: var(--muted); font-size: var(--vg-text-xs); }
-kbd { display: inline-block; min-width: 20px; text-align: center; font: var(--vg-weight-medium) var(--vg-text-xs)/1 var(--font-data); border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: var(--vg-radius-xs); padding: 2px var(--vg-space-1); color: var(--fg); background: var(--vg-surface-ink-2); }
+kbd { display: inline-block; min-width: 20px; text-align: center; font: var(--vg-weight-medium) var(--vg-text-xs)/1 var(--font-data); border: 1px solid var(--line-strong); border-bottom-width: 2px; padding: 2px var(--vg-space-1); color: var(--fg); background: var(--vg-surface-ink-2); }
 
 /* wide screens: use the width */
 @media (min-width: 1800px) {
@@ -371,7 +368,7 @@ kbd { display: inline-block; min-width: 20px; text-align: center; font: var(--vg
   .view { height: clamp(300px, 62vh, 760px); }
   /* lesson groups keep the desktop layout above: heading and intro on one line over six columns of cards */
 }
-@media (pointer: coarse) { .vtools button, .seg button { min-height: 44px; padding: 8px 10px; } button { min-height: 44px; } label.tog input { width: 22px; height: 22px; } }
+@media (pointer: coarse) { .vtools button, .seg button { min-height: 44px; padding: 8px 10px; } button { min-height: 44px; } }
 .gloc { position: absolute; inset: 0; pointer-events: none; --c: 0; --e: 0; --r: 0; --r0: 100%;
   background: radial-gradient(ellipse closest-side at 50% 50%, rgba(0,0,0,var(--c)) 0%, rgba(0,0,0,var(--c)) var(--r0), rgba(0,0,0,var(--e)) 100%),
               radial-gradient(ellipse closest-side at 50% 50%, rgba(170,15,15,0) 25%, rgba(190,20,20,var(--r)) 100%); }
@@ -379,42 +376,33 @@ kbd { display: inline-block; min-width: 20px; text-align: center; font: var(--vg
 
 /* ── dialog ── */
 /* Verseglass dialog: panel glass over the scrim */
-dialog { background: var(--glass); color: var(--fg); border: 1px solid var(--line-2); border-radius: var(--r-lg); padding: var(--vg-space-6); width: min(540px, calc(100vw - 32px)); box-sizing: border-box; font-size: var(--vg-text-sm); line-height: var(--vg-leading-sm);
-  box-shadow: inset 0 1px 0 var(--vg-line-highlight), var(--vg-shadow-overlay); backdrop-filter: blur(var(--vg-blur-panel)) saturate(1.15); -webkit-backdrop-filter: blur(var(--vg-blur-panel)) saturate(1.15); }
+dialog { background-color: var(--menu); color: var(--fg); border: 1px solid var(--line-strong); --cut-line: var(--line-strong); padding: var(--vg-space-6); width: min(540px, calc(100vw - 32px)); box-sizing: border-box; font-size: var(--vg-text-sm); line-height: var(--vg-leading-sm);
+  box-shadow: var(--vg-shadow-overlay); backdrop-filter: blur(var(--vg-blur-panel)) saturate(1.15); -webkit-backdrop-filter: blur(var(--vg-blur-panel)) saturate(1.15); }
 dialog::backdrop { background: var(--vg-surface-scrim); }
 /* the Controls dialog keeps its exit in reach: a close button in the corner and the actions row pinned to the bottom edge */
 #c-x { position: absolute; right: var(--vg-space-4); top: var(--vg-space-5); min-width: var(--vg-size-control-sm); padding: 3px var(--vg-space-2); font-size: var(--vg-text-md); line-height: 1; }
 #ctl-body > .row:last-child { position: sticky; bottom: calc(-1 * var(--vg-space-6)); z-index: 1; margin: var(--vg-space-4) calc(-1 * var(--vg-space-6)) calc(-1 * var(--vg-space-6)); padding: var(--vg-space-3) var(--vg-space-6); background: var(--vg-navy-900); border-top: 1px solid var(--line); }
-dialog h2 { margin: 0 0 var(--vg-space-3); font-size: var(--vg-text-lg); line-height: var(--vg-leading-lg); font-weight: var(--vg-weight-semibold); letter-spacing: -.005em; text-wrap: balance; }
+dialog h2 { margin: 0 0 var(--vg-space-3); font: var(--vg-weight-bold) var(--vg-text-lg)/var(--vg-leading-lg) var(--font-label); letter-spacing: var(--vg-tracking-wide); text-wrap: balance; }
 dialog p { margin: 0 0 var(--vg-space-3); }
 .ask { font-size: var(--vg-text-md); line-height: var(--vg-leading-md); font-weight: var(--vg-weight-semibold); margin: var(--vg-space-2) 0 var(--vg-space-3); }
-.meter { height: var(--vg-size-meter-h); background: var(--vg-surface-ink-2); border-radius: 4px; overflow: hidden; margin: var(--vg-space-2) 0 var(--vg-space-3); }
+.meter { height: var(--vg-size-meter-h); background: var(--vg-surface-ink-2); overflow: hidden; margin: var(--vg-space-2) 0 var(--vg-space-3); }
 .meter i { display: block; height: 100%; width: 0; background: var(--accent); }
-.binds { display: grid; grid-template-columns: auto 1fr auto; gap: var(--vg-space-2) var(--vg-space-3); align-items: center; font-size: var(--vg-text-sm); margin: var(--vg-space-2) 0 var(--vg-space-3); }
-.binds .what { font-weight: var(--vg-weight-semibold); } .binds .src { color: var(--muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.binds .live { font-family: var(--font-data); font-variant-numeric: tabular-nums; min-width: 4.5ch; text-align: right; }
-.binds .opts { grid-column: 2 / -1; display: flex; gap: var(--vg-space-3); flex-wrap: wrap; color: var(--muted); }
-.binds select { font: inherit; background: var(--vg-surface-ink-1); color: var(--fg); border: 1px solid var(--line-strong); border-radius: var(--vg-radius-xs); } .binds select option { background: var(--vg-navy-800); }
+dialog select { font: inherit; background: var(--vg-surface-raised); color: var(--fg); border: 1px solid var(--line-strong); padding: 3px var(--vg-space-2); } dialog select option { background: var(--vg-surface-raised); }
+.fine { color: var(--fg-2); font-size: var(--vg-text-sm); line-height: var(--vg-leading-sm); }
+.eyebrow { display: flex; align-items: center; gap: var(--vg-space-2); color: var(--muted); font: var(--vg-weight-semibold) var(--vg-text-xs)/var(--vg-leading-xs) var(--font-label); letter-spacing: var(--vg-tracking-caps); text-transform: var(--vg-case-label); }
+button.quiet { border-color: transparent; background-color: transparent; color: var(--accent-text); } button.quiet:hover { border-color: transparent; background-color: var(--accent-soft); color: var(--accent-text); }
 .notice { color: var(--accent-text); margin: 0 0 var(--vg-space-2); }
-.brow { display: contents; } /* rows keep the shared grid on wide screens */
 @media (max-width: 520px) {
   .vsub { display: none !important; }
-  .binds { display: block; }
-  .brow { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 6px 0; border-top: 1px solid var(--line); }
-  .brow .src { grid-column: 1; white-space: normal; } .brow .live { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
-  .brow .opts { grid-column: 1 / -1; }
 }
 .kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--vg-space-2); margin: var(--vg-space-3) 0; }
-.kind { display: flex; gap: var(--vg-space-2); align-items: flex-start; border: 1px solid var(--line-2); border-radius: var(--r-md); padding: var(--vg-space-3); cursor: pointer; background: var(--vg-surface-ink-1); transition: border-color var(--vg-duration-fast) var(--ease), background-color var(--vg-duration-fast) var(--ease); }
+.kind { display: flex; gap: var(--vg-space-2); align-items: flex-start; border: 1px solid var(--line-2); padding: var(--vg-space-3); cursor: pointer; background: var(--vg-surface-ink-1); transition: border-color var(--vg-duration-fast) var(--ease), background-color var(--vg-duration-fast) var(--ease); }
 .kind:hover { border-color: var(--line-strong); background: var(--vg-surface-ink-2); }
 .kind:has(input:checked) { border-color: var(--vg-line-accent); background: var(--accent-soft); }
 .kind input { margin-top: 3px; accent-color: var(--accent); } .kind b { display: block; } .kind small { color: var(--muted); }
 .lead { font-size: var(--vg-text-sm); line-height: var(--vg-leading-sm); color: var(--fg-2); max-width: 60ch; }
 dialog .path code { font: var(--vg-text-xs) var(--font-data); word-break: break-all; color: var(--fg); }
-dialog details.import { margin-top: var(--vg-space-4); border-top: 1px solid var(--line); padding-top: var(--vg-space-3); }
-dialog details.import summary { cursor: pointer; }
-label.file { display: inline-block; border: 1px dashed var(--line-strong); border-radius: var(--r-md); padding: var(--vg-space-3); cursor: pointer; }
-.fly-note { position: fixed; left: 50%; top: var(--vg-space-3); transform: translateX(-50%); z-index: 20; margin: 0; background: var(--hud); border: 1px solid var(--line-2); border-radius: var(--vg-radius-pill); padding: var(--vg-space-2) var(--vg-space-4); font-size: var(--vg-text-sm); line-height: var(--vg-leading-sm); backdrop-filter: blur(var(--vg-blur-hud)); -webkit-backdrop-filter: blur(var(--vg-blur-hud)); }
+.fly-note { position: fixed; left: 50%; top: var(--vg-space-3); transform: translateX(-50%); z-index: 20; margin: 0; background: var(--hud); border: 1px solid var(--line-2); padding: var(--vg-space-2) var(--vg-space-4); font-size: var(--vg-text-sm); line-height: var(--vg-leading-sm); backdrop-filter: blur(var(--vg-blur-hud)); -webkit-backdrop-filter: blur(var(--vg-blur-hud)); }
 body.flying .app { max-width: none; }
 body.flying .view { height: calc(100vh - 330px); min-height: 300px; }
 /* the TVI (in #hud) is drawn above the Advanced HUD, so it is never hidden behind a bar or a readout */
@@ -424,7 +412,7 @@ body.flying .view { height: calc(100vh - 330px); min-height: 300px; }
 /* ── footer ── */
 footer { color: var(--muted); font-size: var(--vg-text-xs); line-height: var(--vg-leading-xs); border-top: 1px solid var(--line); padding-top: var(--vg-space-4); display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--vg-space-1) var(--vg-space-8); }
 footer p { margin: 0 0 var(--vg-space-2); max-width: 75ch; }
-.howto { margin: 0; color: var(--fg); font-size: var(--vg-text-sm); line-height: var(--vg-leading-sm); background: var(--glass); border: 1px solid var(--line-2); border-radius: var(--r-md); padding: var(--vg-space-3) var(--vg-space-4); }
+.howto { margin: 0; color: var(--fg); font-size: var(--vg-text-sm); line-height: var(--vg-leading-sm); background: var(--glass); border: 1px solid var(--line-2); padding: var(--vg-space-3) var(--vg-space-4); }
 footer strong { color: var(--fg); }
 footer a { color: var(--fg-2) !important; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
@@ -445,7 +433,7 @@ footer a { color: var(--fg-2) !important; }
 @media (max-width: 979px) and (orientation: portrait), (max-width: 600px) {
   .app { padding: var(--vg-space-3) var(--vg-space-4) var(--vg-space-6); gap: var(--vg-space-3); }
   .stage { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 6px 0 8px; margin: -4px 0 0; }
-  .view { height: clamp(200px, 34vh, 420px); border-radius: var(--r-md); }
+  .view { height: clamp(200px, 34vh, 420px); }
   .dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; background: var(--menu); border-top: 1px solid var(--line-2);
     padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)); grid-template-columns: auto auto 1fr; gap: var(--vg-space-3); backdrop-filter: blur(var(--vg-blur-panel)); -webkit-backdrop-filter: blur(var(--vg-blur-panel)); }
   .app { padding-bottom: 210px; }
@@ -495,7 +483,7 @@ footer a { color: var(--fg-2) !important; }
 /* Phones are for watching the lessons, not flying: no controls, no view tools, no overlay on the view. The
    running lesson's explanation sits under it instead. */
 @media (pointer: coarse) and (max-width: 979px), (pointer: coarse) and (orientation: landscape) and (max-height: 540px) {
-  .deck, .vtools, .vsub, .caption, #ctl-open, #fly, .run-msg, .lessons-head .lessons-how { display: none !important; }
+  .deck, .vtools, .vsub, .caption, #ctl-open, #fly, .run-msg, .first .fs:nth-child(3), #first-show, .lessons-head .lessons-how { display: none !important; }
   .app { padding-bottom: 12px; }
   .lesson-note { display: block; }
 }
@@ -564,7 +552,7 @@ footer a { color: var(--fg-2) !important; }
     <div class="brand">
       <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><ellipse cx="14" cy="16" rx="12" ry="11" fill="none" stroke="#f2a33a" stroke-width="2.6"/><circle cx="14" cy="16" r="5.5" fill="none" stroke="#5aa9e6" stroke-width="1.6" opacity=".8"/><circle cx="22" cy="16" r="3.3" fill="#7ef0c8"/></svg></span>
       <div class="brand-text">
-        <div class="brand-row"><h1>Speedwall Lab</h1><span class="chip proto" title="Physics reproduces the measured settle speeds; some wall behavior is still being fitted.">Alpha · v0.8</span></div>
+        <div class="brand-row"><h1>Speedwall Lab</h1><span class="chip proto" title="Physics reproduces the measured settle speeds; some wall behavior is still being fitted.">Alpha · v0.9</span></div>
         <span class="sub">Gladius · <span class="term" data-term="decoupled" tabindex="0">decoupled</span> · how your speed limits your maneuvers</span>
       </div>
     </div>
@@ -575,10 +563,10 @@ footer a { color: var(--fg-2) !important; }
     </div>
   </header>
 
-  <section class="first" id="first" aria-label="First flight: where to start" hidden>
-    <div class="fs now"><b>1 · The one idea</b>Your top speed differs by direction. The Amber Egg is that limit with boost, the Blue Ball without. The faster you fly forward, the less push is left for <span class="term" data-term="dodge" tabindex="0">dodging</span>.<button id="first-hide" class="small" title="Hide this until the browser forgets it">Hide</button></div>
-    <div class="fs"><b>2 · Watch the first lesson</b>The ship flies a 10-second sideways <span class="term" data-term="strafe" tabindex="0">strafe</span> for you. Watch where it stops.<div class="act"><button id="first-go">▶ Watch the first lesson</button></div></div>
-    <div class="fs"><b>3 · Then take the keys</b>Fly each lesson yourself with the Star Citizen default keys. Click the view to steer with the mouse; Esc frees it.<div class="keys"><kbd class="hint" data-hint="throttleFwd">W</kbd><kbd class="hint" data-hint="strafeLeft">A</kbd><kbd class="hint" data-hint="throttleBack">S</kbd><kbd class="hint" data-hint="strafeRight">D</kbd> move · <kbd class="hint" data-hint="strafeUp">Space</kbd><kbd class="hint" data-hint="strafeDown">Left Ctrl</kbd> up and down · <kbd class="hint" data-hint="boost">Left Shift</kbd> boost</div></div>
+  <section class="first" id="first" aria-label="First Flight: where to start" hidden>
+    <div class="fs"><b>1 · The One Idea</b>Your top speed depends on direction. The Amber Egg is the limit with boost, the Blue Ball without. The faster you fly forward, the less push is left for <span class="term" data-term="dodge" tabindex="0">dodging</span>.<button id="first-hide" class="small quiet" title="Show First Flight, above the lessons, brings it back">Hide</button></div>
+    <div class="fs now"><b>2 · Watch the First Lesson</b>The ship flies a 10-second sideways <span class="term" data-term="strafe" tabindex="0">strafe</span> for you. Watch where it stops gaining speed.<div class="act"><button id="first-go">Watch the First Lesson</button></div></div>
+    <div class="fs"><b>3 · Then Take the Controls</b>Fly each lesson yourself. <span id="first-mouse">Click the cockpit or Top-Down view to steer with the mouse; Esc frees it.</span><div class="keys"><span class="kg"><kbd class="hint" data-hint="throttleFwd">W</kbd><kbd class="hint" data-hint="throttleBack">S</kbd> throttle</span><span class="kg"><kbd class="hint" data-hint="strafeLeft">A</kbd><kbd class="hint" data-hint="strafeRight">D</kbd> strafe</span><span class="kg"><kbd class="hint" data-hint="strafeUp">Space</kbd><kbd class="hint" data-hint="strafeDown">Left Ctrl</kbd> up, down</span><span class="kg"><kbd class="hint" data-hint="boost">Left Shift</kbd> boost</span></div></div>
   </section>
 
   <!-- Cockpit: the views, the Vitals, the running lesson and its note. On desktops it is a sticky column that always fills the
@@ -610,7 +598,6 @@ footer a { color: var(--fg-2) !important; }
           <button id="t-frame" aria-pressed="true" title="On: the egg and the ship turn with the ship, and your velocity stays put in space (pitch the nose up and the 520 end goes up with it). Off: the view stays attached to the ship, so the velocity moves instead.">Egg Turns with Ship</button>
         </div></details>
       </div>
-      <div class="vsub" aria-hidden="true">Your velocity, drawn inside the limits: the ship sits where its velocity is. The Amber Egg is the boost limit, the Blue Ball the limit without boost. Farther from the centre is faster.</div>
       <canvas class="inset" id="c-inset" aria-hidden="true"></canvas>
       <canvas class="inset pos" id="c-pos" aria-hidden="true" hidden></canvas>
       <div class="caption" id="cap-egg"></div>
@@ -626,10 +613,10 @@ footer a { color: var(--fg-2) !important; }
         <details class="vopts"><summary>Options</summary><div class="vmenu">
         <button id="t-dust" aria-pressed="true">Dust</button>
         <button id="t-ring" aria-pressed="true">Guide Ring</button>
-        <button id="t-gloc" aria-pressed="true" title="A MODEL, not a measured rule: how much G you can take depends on the direction (up most, down least), and the screen greys, darkens from the edge (red for down) and blacks out, then the thrusters and boost cut until you recover (about 6 s, measured). Fitted to the author's tests; forward and backward tolerance are not mapped. Off while a lesson runs.">G-LOC (Model)</button>
+        <button id="t-gloc" aria-pressed="true" title="A MODEL, not a measured rule: how much G you can take depends on the direction (up most, down least), and the screen grays, darkens from the edge (red for down) and blacks out, then the thrusters and boost cut until you recover (about 6 s, measured). Fitted to the author's tests; forward and backward tolerance are not mapped. Off while a lesson runs.">G-LOC (Model)</button>
         </div></details>
       </div>
-      <div class="vsub" aria-hidden="true">From the seat: the crosshair is where the nose points, the winged circle (TVI) is where you are really going.<span class="keys"><kbd class="hint" data-hint="throttleFwd">W</kbd><kbd class="hint" data-hint="strafeLeft">A</kbd><kbd class="hint" data-hint="throttleBack">S</kbd><kbd class="hint" data-hint="strafeRight">D</kbd> move · <kbd class="hint" data-hint="strafeUp">Space</kbd><kbd class="hint" data-hint="strafeDown">Left Ctrl</kbd> up / down · <kbd class="hint" data-hint="boost">Left Shift</kbd> boost · <kbd class="hint" data-hint="rollLeft">Q</kbd><kbd class="hint" data-hint="rollRight">E</kbd> roll</span></div>
+      <div class="vsub" aria-hidden="true">From the seat: the crosshair is where the nose points, the winged circle (TVI) is where you are really going.<span class="keys"><span class="kg"><kbd class="hint" data-hint="throttleFwd">W</kbd><kbd class="hint" data-hint="throttleBack">S</kbd> throttle</span><span class="kg"><kbd class="hint" data-hint="strafeLeft">A</kbd><kbd class="hint" data-hint="strafeRight">D</kbd> strafe</span><span class="kg"><kbd class="hint" data-hint="strafeUp">Space</kbd><kbd class="hint" data-hint="strafeDown">Left Ctrl</kbd> up, down</span><span class="kg"><kbd class="hint" data-hint="boost">Left Shift</kbd> boost</span><span class="kg"><kbd class="hint" data-hint="rollLeft">Q</kbd><kbd class="hint" data-hint="rollRight">E</kbd> roll</span></span></div>
       <div class="caption" id="cap-pilot"></div>
     </section>
     <section class="view" id="v-slice" data-hidden="true" aria-label="Slice view: top-down slice of the egg">
@@ -642,16 +629,16 @@ footer a { color: var(--fg-2) !important; }
   </div>
 
   <!-- Vitals: the numbers a pilot needs while watching the views. Inside .stage, so they are on screen whenever the views are. -->
-  <div class="vitals" id="vitals" aria-hidden="true">
-    <div class="vt" title="How fast the ship is moving through space, in any direction (the simulator's state; MODEL fitted to the measured settle speeds)."><b>Speed</b><span class="num" id="r-speed">0</span><small>m/s</small></div>
-    <div class="vt" title="ARITHMETIC on the measured egg: the sideways speed you can still add at your forward speed, the egg's radius there minus the sideways speed you already have. It is the egg's geometry, not Dodge Potential: near the nose it reads close to 0 while the ship can still move about 90 m sideways in 2 s, because the velocity swings along the egg's surface."><b>Sideways Room</b><span class="num" id="r-room">394</span><small>m/s</small>
+  <div class="vitals" id="vitals" role="group" aria-label="Flight readouts">
+    <div class="vt" title="How fast the ship is moving through space, in any direction (the simulator's state; MODEL fitted to the measured settle speeds)."><b class="term" data-def="How fast you are moving through space, in any direction." tabindex="0">Speed</b><span class="num" aria-hidden="true" id="r-speed">0</span><small aria-hidden="true">m/s</small></div>
+    <div class="vt" title="ARITHMETIC on the measured egg: the sideways speed you can still add at your forward speed, the egg's radius there minus the sideways speed you already have. It is the egg's geometry, not Dodge Potential: near the nose it reads close to 0 while the ship can still move about 90 m sideways in 2 s, because the velocity swings along the egg's surface."><b class="term" data-def="The sideways speed you can still add at your forward speed. The faster you go forward, the less there is." tabindex="0">Sideways Room</b><span class="num" aria-hidden="true" id="r-room">394</span><small aria-hidden="true">m/s</small>
       <div class="roombar" aria-hidden="true"><i id="rb-fill"></i><b id="rb-ship"></b></div></div>
-    <div class="vt key" id="vt-dodge" title="MODEL: how far off your current line the ship moves in 2 s if you push fully off it now (the best of left, right, up and down), with your other inputs held as they are. In the Flee lessons the line under it is the price: the range a chaser holding 520 m/s gains over those 2 s; otherwise it names the push that goes farthest. Not Sideways Room: that is the egg's geometry, this is the distance the simulator actually moves you."><b>Dodge Potential</b><span class="num" id="r-dodge">–</span><small>m in 2 s</small>
-      <div class="dodgebar" aria-hidden="true"><i id="r-dodgebar"></i></div><small class="vt-sub" id="r-dodge-price">costs – m of range</small></div>
-    <div class="vt" id="vt-tank"><b>Boost Tank</b><span class="num" id="r-tank">100</span><small>%</small><div class="tank"><i id="r-tankbar"></i></div></div>
-    <div class="vt vt-mode" title="Which speed limit applies right now: Boost (the amber egg) or SCM (the blue ball). At Limit shows while the flight computer holds you at that limit."><b>Flight Mode</b><span class="chip" id="r-mode">SCM</span> <span class="chip pinned" id="r-pin" hidden>At Limit</span></div>
-    <div class="vt" id="ro-range" hidden title="ARITHMETIC, not a measured rule: a chaser that holds 520 m/s along your starting line, starting 550 m behind. Every second it gains 520 minus your speed along that line, in metres: hold the wall and it stays back, give up speed and it closes. Both numbers are stated assumptions, kept as named constants (CHASE in the page source) so a patch can change them. Nothing here models the chaser's aim, the lead pip, projectile speed or hits: that needs a two-pilot test."><b>Chaser Range</b><span class="num" id="r-range">550</span><small>m</small><small class="vt-sub" id="r-range-rate">holding</small></div>
-    <div class="vt" id="vt-target" hidden title="The target box in the Fighting Fundamentals lessons, laid out like the game's: range, then the Δ number in brackets on the Star Citizen target box. Here + means the range is shrinking (ARITHMETIC on the simulated positions and velocities), the same sign as the game's bracket (+ when closing). The target is an enemy Gladius flown on the same limits as yours (G, speed egg, turn rates), nose on you unless it runs: no AI, no aim, no shooting."><b>Range · Closing</b><span class="num" id="r-tgt-range">600</span><small>m</small><small class="vt-sub" id="r-tgt-closing">[+51 m/s]</small></div>
+    <div class="vt key" id="vt-dodge" title="MODEL: how far off your current line the ship moves in 2 s if you push fully off it now (the best of left, right, up and down), with your other inputs held as they are. In the Flee lessons the line under it is the price: the range a chaser holding 520 m/s gains over those 2 s; otherwise it names the push that goes farthest. Not Sideways Room: that is the egg's geometry, this is the distance the simulator actually moves you."><b class="term" data-def="How far a full push moves you off your line in 2 seconds, starting now (model)." tabindex="0">Dodge Potential</b><span class="num" aria-hidden="true" id="r-dodge">–</span><small aria-hidden="true">m in 2 s</small>
+      <div class="dodgebar" aria-hidden="true"><i id="r-dodgebar"></i></div><small aria-hidden="true" class="vt-sub" id="r-dodge-price">costs – m of range</small></div>
+    <div class="vt" id="vt-tank"><b class="term" data-def="Boost fuel left. Run it dry and boost locks until it refills past the red zone." tabindex="0">Boost Tank</b><span class="num" aria-hidden="true" id="r-tank">100</span><small aria-hidden="true">%</small><div class="tank" aria-hidden="true"><i id="r-tankbar"></i></div></div>
+    <div class="vt vt-mode" title="Which speed limit applies right now: Boost (the amber egg) or SCM (the blue ball). At Limit shows while the flight computer holds you at that limit."><b class="term" data-def="Which limit applies now: Boost (Amber Egg) or SCM (Blue Ball). At Limit: you are touching it." tabindex="0">Flight Mode</b><span class="chip" aria-hidden="true" id="r-mode">SCM</span> <span class="chip pinned" aria-hidden="true" id="r-pin" hidden>At Limit</span></div>
+    <div class="vt" id="ro-range" hidden title="ARITHMETIC, not a measured rule: a chaser that holds 520 m/s along your starting line, starting 550 m behind. Every second it gains 520 minus your speed along that line, in meters: hold the wall and it stays back, give up speed and it closes. Both numbers are stated assumptions, kept as named constants (CHASE in the page source) so a patch can change them. Nothing here models the chaser's aim, the lead pip, projectile speed or hits: that needs a two-pilot test."><b class="term" data-def="How far behind the pretend chaser is. It holds 520 m/s along your starting line." tabindex="0">Chaser Range</b><span class="num" aria-hidden="true" id="r-range">550</span><small aria-hidden="true">m</small><small aria-hidden="true" class="vt-sub" id="r-range-rate">holding</small></div>
+    <div class="vt" id="vt-target" hidden title="The target box in the Fighting Fundamentals lessons, laid out like the game's: range, then the Δ number in brackets on the Star Citizen target box. Here + means the range is shrinking (ARITHMETIC on the simulated positions and velocities), the same sign as the game's bracket (+ when closing). The target is an enemy Gladius flown on the same limits as yours (G, speed egg, turn rates), nose on you unless it runs: no AI, no aim, no shooting."><b class="term" data-def="Distance to the target, and how fast it is shrinking (+) or growing (−)." tabindex="0">Range · Closing</b><span class="num" aria-hidden="true" id="r-tgt-range">600</span><small aria-hidden="true">m</small><small aria-hidden="true" class="vt-sub" id="r-tgt-closing">[+51 m/s]</small></div>
   </div>
   </div>
 
@@ -661,31 +648,31 @@ footer a { color: var(--fg-2) !important; }
     <div class="ro" title="The push you are getting right now, in G (1 G is Earth's gravity); at the wall it is less than you asked for (simulator state, MODEL)."><b>Thrust</b><span class="num" id="r-g">0.0</span><small>G</small></div>
     <div class="ro" title="How fast the ship is rolling: the measured full-stick rate times the roll fraction you are flying."><b>Roll Rate</b><span class="num" id="r-roll">0</span><small>°/s</small></div>
     <div class="ro" title="ARITHMETIC: the angle between where your nose points and where you are actually going (the TVI)."><b>Drift Angle</b><span class="num" id="r-tvi">–</span><small>°</small></div>
-    <div class="ro" title="MODEL, not a measured rule: stress from the G you are pulling in each direction. Greys the HUD, then the screen, then blacks out and cuts thrust and boost. Paused while a lesson runs, so you see the speed limits; the lesson texts say what the measured pilot felt."><b>G-LOC (Model)</b><span class="num" id="r-gloc">clear</span><div class="tank"><i id="r-glocbar"></i></div></div>
+    <div class="ro" title="MODEL, not a measured rule: stress from the G you are pulling in each direction. Grays the HUD, then the screen, then blacks out and cuts thrust and boost. Paused while a lesson runs, so you see the speed limits; the lesson texts say what the measured pilot felt."><b>G-LOC (Model)</b><span class="num" id="r-gloc">clear</span><div class="tank"><i id="r-glocbar"></i></div></div>
   </div>
 
-  <p class="ro-more" aria-hidden="true"><span>More readouts unlock as the lessons need them.</span><button id="ro-all" class="small">Show all now</button></p>
+  <p class="ro-more"><span>More readouts appear as the lessons need them.</span><button id="ro-all" class="small quiet">Show All Now</button></p>
   <div class="runbar" id="runbar" hidden>
     <span class="run-name" id="run-name"></span>
-    <span class="run-msg" id="run-msg">Press <kbd class="hint" data-hint="throttleFwd">W</kbd> <kbd class="hint" data-hint="strafeLeft">A</kbd> <kbd class="hint" data-hint="throttleBack">S</kbd> <kbd class="hint" data-hint="strafeRight">D</kbd> to take over</span>
+    <span class="run-msg" id="run-msg">Move any flight control to take over</span>
     <span class="run-prog" aria-hidden="true"><i id="run-prog"></i></span>
     <span class="run-result" id="run-result" role="status"></span>
     <span class="run-end" id="run-end"></span>
     <button id="run-stop" class="small">Stop</button>
   </div>
-  <p class="lesson-note" id="lesson-note" role="status"><strong>Start Here.</strong> The Amber Egg is the <span class="term" data-term="wall" tabindex="0">speed wall</span> with <span class="term" data-term="boost" tabindex="0">boost</span>: 520 m/s forward, 394 sideways, 268 back. The Blue Ball is <span class="term" data-term="scm" tabindex="0">SCM</span>: 225 m/s every way. Pick a lesson from the list.</p>
-  <div class="legend" aria-hidden="true"><span class="lg-ring"><b>White Ring (Sideways Room):</b> the sideways speed you can still add; it thins and reddens as Dodge Potential collapses</span><span class="lg-tvi"><b>TVI:</b> the circle with wings: where you are really going</span><span class="lg-path"><b>Violet Thread:</b> your path over the last 8 s (drawn wider and shorter)</span><span class="lg-chaser" id="lg-chaser" hidden><b>Red Marker:</b> the pretend chaser, 520 m/s along your starting line</span>
+  <p class="lesson-note" id="lesson-note" role="status"><strong>Start Here.</strong> The Amber Egg is the <span class="term" data-term="wall" tabindex="0">speed wall</span> with <span class="term" data-term="boost" tabindex="0">boost</span>: 520 m/s forward, 394 sideways, 268 back. The Blue Ball is <span class="term" data-term="scm" tabindex="0">SCM</span>: 225 m/s every way. Pick a lesson from the list, or just fly.</p>
+  <div class="legend" aria-hidden="true"><span class="lg-ring"><b>White Ring (Sideways Room):</b> the sideways speed you can still add; it thins and reddens as Dodge Potential collapses</span><span class="lg-tvi"><b>TVI:</b> the circle with wings: where you are really going</span><span class="lg-path"><b>Violet Thread:</b> your path over the last 8 s (drawn wider and shorter)</span><span class="lg-edge" id="lg-edge" hidden><b>Green Arrow:</b> the TVI is off the screen, that way</span><span class="lg-chaser" id="lg-chaser" hidden><b>Red Marker:</b> the pretend chaser, 520 m/s along your starting line</span>
   </div>
   </div>
   <section class="maneuvers" id="lessons" aria-labelledby="lessons-h">
-        <div class="lessons-head"><h2 id="lessons-h">Lessons</h2><span id="lessons-count" class="chip" hidden></span><p class="lessons-how">Take them in order. The ship flies, you watch; press any flight key to take over.</p></div>
+        <div class="lessons-head"><h2 id="lessons-h">Lessons</h2><span id="lessons-count" class="chip" hidden></span><button id="first-show" class="small quiet" hidden>Show First Flight</button><p class="lessons-how">Take them in order. The ship flies while you watch; move any flight control to take over.</p></div>
         <h3>The Speed Wall: SCM vs Boost</h3>
         <p class="lessons-how"><span class="term" data-term="scm" tabindex="0">SCM</span> against <span class="term" data-term="boost" tabindex="0">boost</span>: from a stop, at the limit, in a turn.</p>
         <div class="mgrid pairs">
-          <div class="pair-h">From a stop</div>
+          <div class="pair-h">From a Stop</div>
           <button data-preset="scm-strafe" class="scm">Strafe From a Stop in SCM<small>How far sideways without boost?</small></button>
           <button data-preset="rest" class="boost">Strafe From a Stop With Boost<small>Same push, boost held: how much more?</small></button>
-          <div class="pair-h">At the limit</div>
+          <div class="pair-h">At the Limit</div>
           <button data-preset="scm-nose" class="scm">Strafe at SCM Top Speed<small>Already at the limit: where does a strafe go?</small></button>
           <button data-preset="let-go" class="boost">Let Go of Boost<small>Release everything at 520 m/s: what happens?</small></button>
           <div class="pair-h">Turning 90°</div>
@@ -701,7 +688,7 @@ footer a { color: var(--fg-2) !important; }
           <button data-preset="flip-burn">Flip and Burn<small>The fastest way to lose speed.</small></button>
         </div>
         <h3>Evading at the Speed Wall</h3>
-        <p class="lessons-how">Speed along your line is your defence; anything off the nose costs some. A chaser starts 550 m behind at 520 m/s and flies straight, without steering. Watch the gap.</p>
+        <p class="lessons-how">Speed along your line is your defense; anything off the nose costs some. A chaser starts 550 m behind at 520 m/s and flies straight, without steering. Watch the gap.</p>
         <div class="mgrid">
           <button data-preset="flee-wall">Flee: Hold the Wall<small>Dodge gently and keep the chaser back?</small></button>
           <button data-preset="flee-ease">Flee: Ease Off Forward<small>Same corkscrew, forward released: who gains?</small></button>
@@ -723,10 +710,11 @@ footer a { color: var(--fg-2) !important; }
   <p class="sr" aria-live="polite" id="live"></p>
 
   <div class="deck">
+    <h3 class="eyebrow deck-h">On-Screen Controls</h3>
     <div class="dock" id="dock" aria-label="Flight controls">
       <div class="throttle">
         <span class="ctl-label">Fwd</span>
-        <div class="thr-track" id="thr-track"><input type="range" id="thr" min="-100" max="100" step="1" value="0" aria-label="Strafe forward and back. Snaps to zero near the middle."></div>
+        <div class="thr-track" id="thr-track"><input type="range" id="thr" min="-100" max="100" step="1" value="0" aria-label="Throttle, forward and back. Snaps to zero near the middle."></div>
         <span class="ctl-label">Back</span>
         <span class="thr-val" id="thr-val">0%</span>
         <button id="thr0" class="small" title="Zero (key 0)">0</button>
@@ -746,20 +734,21 @@ footer a { color: var(--fg-2) !important; }
       </div>
     </div>
     <div class="panel">
+      <h3 class="eyebrow deck-h">Simulator</h3>
       <div class="row">
         <button id="reset">Stop <kbd class="hint sc">R</kbd></button>
-        <button id="pin">Start at Top Speed <kbd class="hint sc">N</kbd></button>
+        <button id="pin" title="Start at 520 m/s with boost locked on, as the lessons at top speed do">Start at Top Speed <kbd class="hint sc">N</kbd></button>
         <button id="pause" aria-pressed="false">Pause <kbd class="hint sc">P</kbd></button>
         <label class="tog" id="unlimited-tog" title="The boost tank never drains (training aid)"><input type="checkbox" id="unlimited"> Unlimited Boost</label>
       </div>
+      <h3 class="eyebrow deck-h">View Settings</h3>
       <div class="set">
-        <span>Roll Rate</span><input type="range" id="rollrate" min="5" max="100" value="100" aria-label="Roll rate, percent of full stick"><output id="rollrate-v"></output>
-        <span>FOV</span><input type="range" id="fov" min="60" max="120" value="100" aria-label="Pilot view horizontal field of view"><output id="fov-v">100°</output>
-        <span>Guide Ring</span><input type="range" id="ring" min="2" max="30" value="13" aria-label="TVI guide ring angle"><output id="ring-v">13°</output>
+        <span><span class="term" data-def="How hard keys and lessons roll, as a share of full stick. A stick axis ignores this." tabindex="0">Roll Rate</span></span><input type="range" id="rollrate" min="5" max="100" value="100" aria-label="Roll rate, percent of full stick"><output id="rollrate-v"></output>
+        <span><span class="term" data-def="Field of view: how wide the cockpit view is." tabindex="0">FOV</span></span><input type="range" id="fov" min="60" max="120" value="100" aria-label="Pilot view horizontal field of view"><output id="fov-v">100°</output>
+        <span><span class="term" data-def="The dashed circle round the crosshair, at this angle off the nose: a mark to hold the TVI against." tabindex="0">Guide Ring</span></span><input type="range" id="ring" min="2" max="30" value="13" aria-label="TVI guide ring angle"><output id="ring-v">13°</output>
       </div>
       <div class="row">
-        <button id="ctl-open2">Controls…</button>
-        <label class="tog" title="P pause, R stop, N top speed, C centre the mouse, 0–4 throttle"><input type="checkbox" id="shortcuts" checked> Single-Key Shortcuts</label>
+        <label class="tog" title="P pause, R stop, N top speed, C center the mouse, 0–4 throttle"><input type="checkbox" id="shortcuts" checked> Single-Key Shortcuts</label>
         <span class="keys" id="ctl-status"></span>
       </div>
     </div>
@@ -771,6 +760,7 @@ footer a { color: var(--fg-2) !important; }
     <div id="ctl-body"></div>
   </dialog>
   <p class="fly-note" id="fly-note" hidden></p>
+  <p id="tip" role="tooltip" hidden></p>
 
   <footer>
     <p>Physics: the tested core model (<code>packages/core</code>), fitted to the author's in-game measurements. All 30 measured settle speeds match within 1%; the wall and boost-release traces mostly match, and the misses are listed in <code>docs/physics-fit.md</code>. Decoupled mode only. Roll is a preview: each corkscrew lists its in-game result to compare.</p>
@@ -844,16 +834,22 @@ function endManeuver(resetOnScreen, byKey) {
 
 // Controls (site/js/controls.mjs): keyboard, mouse, joysticks/HOTAS, pedals and gamepads, set in the setup
 // wizard or imported from a Star Citizen bindings file. Defaults are the Star Citizen keyboard bindings.
-const controls = createControls({ dialog: $('ctl-dlg'), body: $('ctl-body'), status: $('ctl-status'), onFly: () => fly(true) });
+const controls = createControls({ dialog: $('ctl-dlg'), body: $('ctl-body'), status: $('ctl-status'), lessonLabel: () => (prefs.started ? 'Done' : 'Start the First Lesson'),
+  onReady: () => { if (!prefs.started) document.querySelector('[data-preset="scm-strafe"]').click(); } });
 let FLIGHT_KEYS = controls.flightKeys();
 $('ctl-dlg').addEventListener('close', () => { FLIGHT_KEYS = controls.flightKeys(); });
 $('c-x').onclick = () => $('ctl-dlg').close();
+const TAKE_AXES = ['f', 'l', 'u', 'roll', 'pitch', 'yaw'], TAKE_MOVE = 0.15;   // share of full travel that counts as taking over
 const NO_INPUT = { f: undefined, l: undefined, u: undefined, roll: undefined, pitch: undefined, yaw: undefined, boost: false, brake: false, rollIsButton: false };
 function currentInput() {
   // While the Controls dialog is open you're testing inputs there: the ship doesn't fly.
-  const dev = controls.dialogOpen() ? NO_INPUT : controls.read(ctl.keys);
-  // A controller axis coming out of its deadzone takes over from a running maneuver.
-  if (script && !controls.dialogOpen() && ['f', 'l', 'u', 'roll', 'pitch', 'yaw'].some(a => dev[a] != null && dev[a] !== 0)) endManeuver(true, true);
+  let dev = controls.dialogOpen() ? NO_INPUT : controls.read(ctl.keys);
+  // Moving a control takes over from a running lesson. It has to move: a throttle lever parked at 60 % or a stick that
+  // rests off center was there before the lesson started, so it neither ends the lesson nor flies it.
+  if (script && !controls.dialogOpen()) {
+    const at = script.parked ??= Object.fromEntries(TAKE_AXES.map(a => [a, dev[a] || 0]));
+    if (dev.boost || dev.brake || TAKE_AXES.some(a => Math.abs((dev[a] || 0) - at[a]) > TAKE_MOVE)) endManeuver(true, true); else dev = NO_INPUT;
+  }
   // priority per axis: a bound key/button or device axis > on-screen controls
   let u = { f: dev.f ?? ctl.thr / 100, l: dev.l ?? ctl.padL, u: dev.u ?? ctl.padU };
   // keys, the on-screen buttons and maneuvers roll at the chosen rate; a device axis is analog
@@ -871,7 +867,7 @@ function currentInput() {
 }
 const thr = $('thr');
 function setThr(v) { ctl.thr = v; thr.value = v; $('thr-val').textContent = `${v > 0 ? '+' : ''}${v}%`; $('thr-track').classList.toggle('detent', v === 0); }
-// Sticky midpoint: within ±8 % of the centre the slider snaps to zero, so "no forward input" is easy to find by touch.
+// Sticky midpoint: within ±8 % of the center the slider snaps to zero, so "no forward input" is easy to find by touch.
 const DETENT = 8;
 // The sticky middle applies to dragging only, so arrow keys can still step out of zero.
 let thrDrag = false;
@@ -914,7 +910,11 @@ for (const [id, dir] of [['roll-l', -1], ['roll-r', 1]]) {
   b.addEventListener('keyup', e => { if (e.code === 'Enter' || e.code === 'Space') { e.stopPropagation(); up(); } });
   b.addEventListener('pointerup', up); b.addEventListener('pointerleave', up); b.addEventListener('pointercancel', up);
 }
-function setRollFrac(f) { ctl.rollFrac = f; $('rollrate').value = Math.round(f * 100);
+// Verseglass sliders fill to their value: CSS reads it from --fill.
+const fillRange = r => r.style.setProperty('--fill', `${(r.value - r.min) / (r.max - r.min) * 100}%`);
+document.querySelectorAll('.set input[type=range]').forEach(fillRange);
+addEventListener('input', e => { if (e.target.matches?.('.set input[type=range]')) fillRange(e.target); });
+function setRollFrac(f) { ctl.rollFrac = f; $('rollrate').value = Math.round(f * 100); fillRange($('rollrate'));
   $('rollrate-v').textContent = `${Math.round(f * 100)}% · ${Math.round(f * ROLL_DPS.boost)} °/s boost · ${Math.round(f * ROLL_DPS.scm)} SCM`; }
 $('rollrate').addEventListener('input', e => setRollFrac(+e.target.value / 100));
 setRollFrac(1);
@@ -929,7 +929,7 @@ gloc.on = prefs.gloc !== false; $('t-gloc').setAttribute('aria-pressed', gloc.on
 $('shortcuts').checked = prefs.shortcuts; document.body.classList.toggle('no-shortcuts', !prefs.shortcuts);
 $('shortcuts').addEventListener('change', e => { prefs.shortcuts = e.target.checked; document.body.classList.toggle('no-shortcuts', !prefs.shortcuts); savePrefs(); });
 // Key hints on the buttons follow your bindings (empty when the action has no key).
-function refreshHints() { document.querySelectorAll('kbd.hint[data-hint]').forEach(k => { const h = controls.hint ? controls.hint(k.dataset.hint) : k.textContent; k.textContent = h; k.hidden = !h; }); }
+function refreshHints() { document.querySelectorAll('kbd.hint[data-hint]').forEach(k => { const h = controls.hint ? controls.hint(k.dataset.hint) : k.textContent; k.textContent = h; k.hidden = !h; }); $('first-mouse').hidden = !controls.mouse.enabled; }
 addEventListener('controls-changed', refreshHints); $('ctl-dlg').addEventListener('close', refreshHints);
 let focusFromKeyboard = false;
 addEventListener('keydown', e => { if (e.code === 'Tab') focusFromKeyboard = true; }, true);
@@ -971,7 +971,7 @@ async function fly(on) {
     if (on) {
       await document.documentElement.requestFullscreen?.({ navigationUI: 'hide' });
       if (navigator.keyboard?.lock) { try { await navigator.keyboard.lock(); keysLocked = true; } catch { keysLocked = false; } }
-      if (controls.mouse.enabled) $('c-pilot').requestPointerLock?.();
+      if (controls.mouse.enabled) (steerViews.find(v => v.offsetParent) || $('c-pilot')).requestPointerLock?.();
     } else if (document.fullscreenElement) await document.exitFullscreen();
   } catch { /* not allowed here: stay windowed */ }
 }
@@ -980,17 +980,21 @@ document.addEventListener('fullscreenchange', () => {
   document.body.classList.toggle('flying', flying);
   $('fly').setAttribute('aria-pressed', flying);
   $('fly-note').hidden = !flying;
-  $('fly-note').textContent = keysLocked ? 'Flying: all keys go to the simulator. Hold Esc to leave full screen.'
-    : 'Full screen. This browser can\'t capture Ctrl+W: use Chrome or Edge, or rebind strafe down.';
+  $('fly-note').textContent = keysLocked ? controls.mouse.enabled ? 'All keys go to the simulator. Tap Esc to free the mouse, hold Esc to leave full screen.' : 'All keys go to the simulator. Hold Esc to leave full screen.'
+    : 'Full screen. This browser can\'t capture Ctrl+W: use Chrome or Edge, or rebind Strafe Down.';
   requestAnimationFrame(resizeAll);
 });
 $('fly').onclick = () => fly(!flying);
-$('ctl-open').onclick = $('ctl-open2').onclick = () => controls.open(false, ctl.keys);
-// Mouse flight: clicking the cockpit view captures the mouse; Esc releases it; middle-click re-centres.
-$('c-pilot').addEventListener('click', () => { if (controls.mouse.enabled && document.pointerLockElement !== $('c-pilot')) $('c-pilot').requestPointerLock?.(); });
-$('c-pilot').addEventListener('mousedown', e => { if (e.button === 1) { e.preventDefault(); controls.mouse.center(); } });
-document.addEventListener('pointerlockchange', () => { controls.mouse.setLocked(document.pointerLockElement === $('c-pilot')); });
-document.addEventListener('mousemove', e => { if (document.pointerLockElement === $('c-pilot')) controls.mouse.move(e.movementX, e.movementY); });
+$('ctl-open').onclick = () => controls.open(false, ctl.keys);
+// Mouse flight: clicking the cockpit or Top-Down view captures the mouse; Esc releases it; middle-click re-centers.
+// (Dragging the egg turns the camera, so that view stays out of it.)
+const steerViews = [$('c-pilot'), $('slice-big')], steering = () => steerViews.includes(document.pointerLockElement);
+for (const v of steerViews) {
+  v.addEventListener('click', () => { if (controls.mouse.enabled && !steering()) v.requestPointerLock?.(); });
+  v.addEventListener('mousedown', e => { if (e.button === 1) { e.preventDefault(); controls.mouse.center(); } });
+}
+document.addEventListener('pointerlockchange', () => { controls.mouse.setLocked(steering()); });
+document.addEventListener('mousemove', e => { if (steering()) controls.mouse.move(e.movementX, e.movementY); });
 
 $('t-gloc').onclick = e => { gloc.on = !gloc.on; e.currentTarget.setAttribute('aria-pressed', gloc.on); PS = restPilot(); glocKey = ''; prefs.gloc = gloc.on; savePrefs(); };
 $('unlimited-tog').title = `The boost tank never drains (training aid; measured in game: it drains ${gladius.boost.tankDrainPctPerS} %/s and refills ${gladius.boost.tankRegenPctPerS} %/s)`;
@@ -1033,7 +1037,7 @@ $('pause').onclick = togglePause;
 // Evasion is fundamentals, not tricks (project owner, 2026-10-10): speed along your line keeps the range, anything off the nose
 // costs it, and the deflection is a sustained gradual corkscrew, never side-to-side strafing or strafe taps (those live off
 // today's near-instant thrust response). A corkscrew is a helix: one roll direction held (project owner, 2026-10-11); reverse only
-// to ease a grey-out, never on a timer. The Flee lessons share one shallow corkscrew: half up-stick, one roll of ~60 °/s
+// to ease a gray-out, never on a timer. The Flee lessons share one shallow corkscrew: half up-stick, one roll of ~60 °/s
 // (coaching consensus: roll "at a gradual rate", and the roll is not the dodge; sources in docs/RESEARCH.md).
 const SHALLOW = (f) => [[0, { f, l: 0, u: .5, boost: true, r: 1, rf: .25 }]];
 const SCM_PITCH90 = 90 / gladius.scm.rotationDps.pitch;   // 1.32 s at the measured 68 °/s (fixture r10_turn90_scm flew 1.33 s)
@@ -1188,13 +1192,13 @@ const PRESETS = {
   'flip-burn':  { title: 'Flip and Burn', plain: 'At top speed, swing the nose all the way round, then push forward hard. ({boost} held, pitch over with the mouse, then {throttleFwd}.)', takeaway: 'Pointing the main engines the other way is the fastest way to lose speed: about 300 m/s in 1.5 s (measured once).', try: 'at 520 with {boost} held, pull the nose over with the mouse, then hold {throttleFwd}.', result: { at: 5, sim: () => `lowest ${Math.round(run.min)} m/s`, game: 'through zero about 4 s after the flip (r10_flip_and_burn)' }, start: 'rest', go: 4,
                   do: 'Boost to the nose, flip with a full pitch (2.2 s), then full forward with boost held.',
                   see: 'The main thrusters (about 20 G) take ~300 m/s off in 1.5 s and carry you through zero about 4 s after the flip starts (measured once). The boosted retros alone (5.96 G) would need about 9 s (arithmetic).',
-                  more: 'Fixture r10_flip_and_burn: 507 m/s at the flip, 63 m/s at 8 s, 393 the other way at 11 s. The fastest 180° is pure pitch: a diagonal stick is scaled to unit length and turns slower (r11_rot_pitchyaw_fwd). Cut the throttle at zero: the burn greys the HUD (raw HUD trace, not in the fixture). The spacebrake is not measured. The flip wins above roughly 160 m/s (model).',
+                  more: 'Fixture r10_flip_and_burn: 507 m/s at the flip, 63 m/s at 8 s, 393 the other way at 11 s. The fastest 180° is pure pitch: a diagonal stick is scaled to unit length and turns slower (r11_rot_pitchyaw_fwd). Cut the throttle at zero: the burn grays the HUD (raw HUD trace, not in the fixture). The spacebrake is not measured. The flip wins above roughly 160 m/s (model).',
                   steps: [[0, { f: 1, l: 0, u: 0, boost: true }], [4, { f: 0, l: 0, u: 0, boost: true, p: 1 }], [6.2, { f: 1, l: 0, u: 0, boost: true, p: 0 }]] },
   // ── Evading at the Speed Wall ──
   'flee-wall':  { title: 'Flee: Hold the Wall', plain: 'Flat out, nudge the nose up a little, and roll slowly one way; keep it all held. ({boost} and {throttleFwd} held, half {strafeUp}, gentle {rollLeft}.)', takeaway: 'Stay on the wall and a chaser as fast as you cannot close: the gentle corkscrew costs almost no speed along your line (arithmetic).', try: 'hold {boost} and {throttleFwd}, half {strafeUp}, and hold {rollLeft} gently.', chase: true, result: { at: 10, sim: () => `chaser still ${Math.round(chase.range)} m back after 10 s (started at 550)`, game: 'not measured (needs a two-pilot chase test)' }, start: { vx: 520, boost: true }, go: 0,
                   do: 'Full forward on the wall, half up-stick, boost held, and one gradual roll of ~60 °/s held in one direction.',
                   see: 'Your speed stays on the wall, so a chaser as fast as you gains only ~10 m in 10 s (arithmetic on simulated speed). The Violet Thread is your path: a helix of ~27 m radius, 3 km per turn.',
-                  more: 'The escape drill: hold the TVI offset and roll at a gradual rate, reversing only to ease a grey-out. Roll aims the push; it is not the dodge. Side load ~3 G (model). CHASE: 520 m/s along your starting line (the boosted wall, measured) from 550 m (assumed, inside the 500-600 m gun range pilots report). Whether the helix throws off a shooter needs a two-pilot test.',
+                  more: 'The escape drill: hold the TVI offset and roll at a gradual rate, reversing only to ease a gray-out. Roll aims the push; it is not the dodge. Side load ~3 G (model). CHASE: 520 m/s along your starting line (the boosted wall, measured) from 550 m (assumed, inside the 500-600 m gun range pilots report). Whether the helix throws off a shooter needs a two-pilot test.',
                   steps: SHALLOW(1) },
   'flee-ease':  { title: 'Flee: Ease Off Forward', plain: 'The same corkscrew with the forward push let go. ({boost}, half {strafeUp}, gentle {rollLeft}; release {throttleFwd}.)', takeaway: 'Every m/s you give up along your line is closing speed for the chaser: more push is paid for with range (arithmetic).', try: 'same corkscrew with {throttleFwd} released.', chase: true, result: { at: 10, sim: () => `chaser closed to ${Math.round(chase.range)} m after 10 s (started at 550)`, game: 'not measured; letting go of forward at the nose drops you to ~435 m/s (dd_wall_lat_boost)' }, start: { vx: 520, boost: true }, go: 0,
                   do: 'Release forward; keep boost, the half up-stick and the same gradual one-way roll.',
@@ -1208,14 +1212,14 @@ const PRESETS = {
                   steps: [[0, { f: 1, l: 0, u: 1, boost: true, r: 1, rf: 27 / 240 }]] },
   'ck-escape':  { title: 'Escape Corkscrew', plain: 'Flat out, full upward push, one gentle roll held one way. ({boost}, {throttleFwd}, {strafeUp} held, gentle {rollLeft}.)', takeaway: 'Full up-stick with a gradual roll keeps most of your speed but costs about 190 m of range in 10 s and pulls hard G (measured at faster rolls).', try: 'hold {boost}, {throttleFwd} and {strafeUp}, with {rollLeft} held.', result: { at: 10, sim: () => `${Math.round(len(S.v))} m/s`, game: '513 m/s (r10_ref_escape, at a faster roll; 60 °/s is not measured)' }, start: 'rest', go: 0,
                   do: 'Boost, full forward and full up, one gradual roll of ~60 °/s held one way: the classic escape from a tail.',
-                  see: 'You keep ~513 m/s and the launch pulls ~20 G, greying the screen at about 2 s (measured at faster rolls). Full up-stick gives up ~190 m of range in 10 s against a 520 m/s chaser (arithmetic).',
-                  more: 'Fixture r9_vis_bst_f100_up_r50 (roll 120 °/s): 19.8 G peak, HUD grey at 2.2 s; corkscrewAtWall (240 °/s): 514 m/s at 5.4 G side. The 60 °/s roll flown here is not measured. Up is the axis you tolerate most G in (glocTrials). Reverse the roll only near blackout; reversing on a timer folds the helix back on itself. Not modelled: the lead pip, projectile speed, or whether any of this throws off a shooter.',
+                  see: 'You keep ~513 m/s and the launch pulls ~20 G, graying the screen at about 2 s (measured at faster rolls). Full up-stick gives up ~190 m of range in 10 s against a 520 m/s chaser (arithmetic).',
+                  more: 'Fixture r9_vis_bst_f100_up_r50 (roll 120 °/s): 19.8 G peak, HUD gray at 2.2 s; corkscrewAtWall (240 °/s): 514 m/s at 5.4 G side. The 60 °/s roll flown here is not measured. Up is the axis you tolerate most G in (glocTrials). Reverse the roll only near blackout; reversing on a timer folds the helix back on itself. Not modelled: the lead pip, projectile speed, or whether any of this throws off a shooter.',
                   steps: [[0, { f: 1, l: 0, u: 1, boost: true, r: 1, rf: .25 }]] },
   // ── Fighting Fundamentals ──
   // Distance management for pilots who want to knife fight: read the closing speed, aim in pitch, and what thrust and turn rate
   // let you hold at knife range. Every number is measured (fixture), sourced (WEAPON) or arithmetic on ENGAGE and the core's
   // engagement math (packages/core/src/engage.ts, docs/engagement-math.md). The target is an enemy Gladius on your limits (stepTarget); aim, pip and hits are not modelled.
-  'delta-read': { title: 'Read the Closing Speed', plain: 'With boost: push forward flat out after a target that is running away from you. ({boost} and {throttleFwd} held.)', takeaway: 'Positive closing means the range falls that many metres every second; it shortens bullet flight time only a little (arithmetic).', try: 'hold {boost} and {throttleFwd} and watch Range · Closing; let go of boost and see the sign flip.', result: { at: 8, sim: () => `range ${Math.round(tgt.range)} m · closing ${fmtSigned(tgt.closing)} m/s · bullet flight ${timeOfFlight(tgt.range, tgt.closing).toFixed(3)} s against ${timeOfFlight(tgt.range, 0).toFixed(3)} at Δ 0`,
+  'delta-read': { title: 'Read the Closing Speed', plain: 'With boost: push forward flat out after a target that is running away from you. ({boost} and {throttleFwd} held.)', takeaway: 'Positive closing means the range falls that many meters every second; it shortens bullet flight time only a little (arithmetic).', try: 'hold {boost} and {throttleFwd} and watch Range · Closing; let go of boost and see the sign flip.', result: { at: 8, sim: () => `range ${Math.round(tgt.range)} m · closing ${fmtSigned(tgt.closing)} m/s · bullet flight ${timeOfFlight(tgt.range, tgt.closing).toFixed(3)} s against ${timeOfFlight(tgt.range, 0).toFixed(3)} at Δ 0`,
                   label: 'Arithmetic', game: () => `at +${ENGAGE.closing} m/s the range falls ${ENGAGE.closing} m every second: ${ENGAGE.range} to 300 m takes ${timeToRange(ENGAGE.range, 300, ENGAGE.closing).toFixed(1)} s; a ${WEAPON.projectileSpeed_mps.toLocaleString('en')} m/s bullet gets ${Math.round((1 - timeOfFlight(550, ENGAGE.closing) / timeOfFlight(550, 0)) * 100)} % less flight time` }, start: 'rest', go: 0,
                   target: { at: [ENGAGE.range, 0, 0], v: [BOOST_NOSE - ENGAGE.closing, 0, 0], plane: 'xy' },
                   do: `With boost, hold full forward after a target 600 m ahead that is running at ${BOOST_NOSE - ENGAGE.closing} m/s. Watch Range · Closing.`,
@@ -1233,7 +1237,7 @@ const PRESETS = {
                   label: 'Arithmetic', game: () => `boosted, ${Math.round(ORBIT.vThrust)} m/s is the most forward thrust (21.2 G, measured) can hold on a ${ENGAGE.knife} m circle and ${Math.round(ORBIT.vRotation)} the most the pitch rate (81.6 °/s) can follow; in SCM ${Math.round(ORBIT_SCM.vMax)}` }, start: { vx: 0, vz: -ORBIT.vMax, boost: true, cmd: { f: ORBIT_THR, l: 0, u: 0 } }, go: 0,
                   target: { at: [ENGAGE.knife, 0, 0], v: [0, 0, 0], nose: 'track', plane: 'xz' },
                   do: `Circle a fixed point at 100 m with boost held, nose pinned on it in pitch, moving ${Math.round(ORBIT.vMax)} m/s across it at ${Math.round(ORBIT_THR * 100)} % forward.`,
-                  see: `The circle holds: with the nose on the centre, forward thrust is the string that pulls you round. Boosted, 100 m allows ${Math.round(ORBIT.vMax)} m/s (arithmetic): faster and the nose cannot turn quickly enough, slower and the circle tightens.`,
+                  see: `The circle holds: with the nose on the center, forward thrust is the string that pulls you round. Boosted, 100 m allows ${Math.round(ORBIT.vMax)} m/s (arithmetic): faster and the nose cannot turn quickly enough, slower and the circle tightens.`,
                   more: `The pole drill: orbit a station feature at minimum range in full pitch; the faster and closer, the harder. Boosted limits at r = 100 m: pitch rate ω·r = ${Math.round(ORBIT.vRotation)} m/s, thrust √(21.2 g × r) = ${Math.round(ORBIT.vThrust)} m/s (core orbitLimit). They cross at a/ω² = ${Math.round(ORBIT_EVEN)} m: farther out thrust is the limit, closer in the pitch rate is. The circle balances at ${Math.round(ORBIT_THR * 100)} % forward (core orbitThrottle, v²/(r·a)) and is not self-correcting, so modulate the throttle. A full tank gives ${Math.round(TANK_S)} s of boost (measured drain ${gladius.boost.tankDrainPctPerS} %/s); without boost the same circle holds ${Math.round(ORBIT_SCM.vMax)} m/s.`,
                   steps: [[0, { f: ORBIT_THR, l: 0, u: 0, boost: true }]] },
   'binary-circle': { title: 'Close Distance: Binary Circle', plain: 'With boost: half forward and a little downward push, nose kept on the target. ({boost}, half {throttleFwd}, a quarter {strafeDown}.)', takeaway: 'Boosted, these inputs close 600 m in a few seconds but fly through the target: to stay at knife range you must arrive slow enough for the circle (model).', try: 'hold {boost}, half {throttleFwd}, a quarter {strafeDown}, nose on the target; ease off forward as the range drops and find the speed that holds the circle.', result: { at: 6, sim: () => `closest ${Math.round(run.rMin)} m at ${run.tMin.toFixed(1)} s · closing peaked +${Math.round(run.cloMax)} m/s · nose ${Math.round(run.offMax)}° off at the pass`,
@@ -1247,8 +1251,8 @@ const PRESETS = {
                   label: 'Arithmetic', game: () => `the helix costs 520 × (1 − cos TVI) along the line: ${(CHASE.speed * (1 - Math.cos(run.tvi * RAD))).toFixed(1)} m/s; the deeper Corkscrew While Shooting Ahead (TVI ~13°) costs ${(CHASE.speed * (1 - Math.cos(13 * RAD))).toFixed(0)}` }, start: { vx: 520, boost: true }, go: 0,
                   target: () => ({ at: [CHASE.range, 0, 0], v: [CHASE.speed, 0, 0], nose: 'track', plane: 'xy' }),   // CHASE is defined with the loop, below
                   do: 'The Flee: Hold the Wall helix flown at a target 550 m ahead holding 520 m/s: full forward, half up, one gradual roll, boost held.',
-                  see: 'Your speed stays on the wall, so the helix costs about 1 m/s of closing (arithmetic on the simulated velocity): the TVI circles the crosshair inside 4°, the target stays centred. Against an equal-speed target the range holds.',
-                  more: 'The mirror of Flee: Hold the Wall: you are the chaser, against CHASE\'s 550 m and 520 m/s. Speed along the line is v·cos(TVI); at the wall the side push is ~3 G, so the TVI stays inside 4° and the cost under 1 m/s once the helix forms (about 2 m/s averaged over the first 10 s). The nose rule keeps the target centred. Not modelled: whether the helix makes you harder to hit, or the target\'s evasion (two-pilot).',
+                  see: 'Your speed stays on the wall, so the helix costs about 1 m/s of closing (arithmetic on the simulated velocity): the TVI circles the crosshair inside 4°, the target stays centerd. Against an equal-speed target the range holds.',
+                  more: 'The mirror of Flee: Hold the Wall: you are the chaser, against CHASE\'s 550 m and 520 m/s. Speed along the line is v·cos(TVI); at the wall the side push is ~3 G, so the TVI stays inside 4° and the cost under 1 m/s once the helix forms (about 2 m/s averaged over the first 10 s). The nose rule keeps the target centerd. Not modelled: whether the helix makes you harder to hit, or the target\'s evasion (two-pilot).',
                   steps: SHALLOW(1) },
   'rate-basics': { title: 'Why Turn Rate Wins Up Close', plain: 'With boost held, pull the nose onto a target below you and follow it as it crosses ahead. ({boost}, pitch with the mouse.)', takeaway: `Inside about ${Math.round(OUTRATE.pitch)} m an enemy strafing across at ${ENGAGE.crossing} m/s, nose on you, turns faster than your boosted nose can pitch (arithmetic, v/ω).`, try: 'hold {boost} and pitch to follow the target as it crosses ahead.', result: { at: 5, sim: () => (run.noseOn == null ? 'the nose never caught the target' : `nose on at ${run.noseOn.toFixed(2)} s (${Math.round(run.rOn)} m), then up to ${Math.round(run.lagMax)}° behind at ${Math.round(run.rLag)} m`),
                   label: 'Arithmetic', game: () => `a ${ENGAGE.crossing} m/s target outruns your boosted pitch (81.6 °/s) inside ${Math.round(OUTRATE.pitch)} m and your boosted yaw (62.7 °/s) inside ${Math.round(OUTRATE.yaw)} m (v/ω)` }, start: { vx: 0, boost: true }, go: 0,
@@ -1294,13 +1298,30 @@ function glossify(s) {
   return s.replace(TERM_ALL, (m, ...groups) => { const id = TERM_IDS[groups.findIndex(g => g !== undefined)]; if (!id || seen.has(id)) return m; seen.add(id); return termTag(m, id); });
 }
 document.querySelectorAll('.term[data-term]').forEach(t => { t.dataset.def = GLOSSARY[t.dataset.term] || ''; });
-// A definition opens toward the middle of the window, so a term near the right edge (the lesson rail) never pushes it off screen.
-const termSide = e => { const t = e.target.closest && e.target.closest('.term'); if (t) t.classList.toggle('right', t.getBoundingClientRect().left > innerWidth / 2); };
-document.addEventListener('pointerover', termSide); document.addEventListener('focusin', termSide);
-const keyHint = id => { const k = controls.hint(id) || (STEPS.find(s => s.id === id) || {}).kb || ''; return k ? `<kbd>${escHtml(k)}</kbd>` : ''; };
+// One shared definition box, fixed to the window: a panel's cut corner or scroll area never clips it. It opens on hover,
+// focus or tap, below the term (above it near the bottom edge), and closes on Esc or when the page scrolls.
+const tip = $('tip'); let tipFor = null;
+function showTip(t) {
+  tipFor = t; tip.hidden = !t; if (!t) return;
+  tip.textContent = t.dataset.def; const r = t.getBoundingClientRect(), b = tip.getBoundingClientRect();
+  tip.style.left = `${Math.max(8, Math.min(r.left, innerWidth - b.width - 8))}px`;
+  tip.style.top = `${r.bottom + 6 + b.height > innerHeight - 8 ? r.top - b.height - 6 : r.bottom + 6}px`;
+}
+const termAt = e => e.target.closest && e.target.closest('.term[data-def]');
+document.addEventListener('pointerover', e => { const t = termAt(e); if (t) showTip(t); else if (tipFor && document.activeElement !== tipFor) showTip(null); });
+document.addEventListener('focusin', e => showTip(termAt(e)));
+document.addEventListener('focusout', () => showTip(null));
+addEventListener('keydown', e => { if (e.key === 'Escape') showTip(null); });
+addEventListener('scroll', () => showTip(null), { capture: true, passive: true });
+// The pilot's own key for a step, or the control's name when it is on a stick (Strafe Right).
+const keyHint = id => { const k = controls.hint(id), st = STEPS.find(s => s.id === id); return `<kbd>${escHtml(k || (st ? st.short.replace(/\b[a-z]/g, c => c.toUpperCase()) : ''))}</kbd>`; };
+const byMouse = t => (controls.mouse.enabled ? t : t.replace(/ with the mouse\b/g, ''));
+const watchFor = see => { // the first sentence of See, cut at its colon when that already says something
+  const one = String(see).split(/(?<!\d)[.;](?:\s|$)/)[0], colon = one.indexOf(': ');
+  return `${(colon >= 30 ? one.slice(0, colon) : one).replace(/\s*\((?:measured|model|arithmetic)[^)]*\)?/g, '')}.`; };
 function lessonHtml(p) {
   if (!p) return '';
-  const plain = p.plain ? glossify(escHtml(p.plain).replace(/\{(\w+)\}/g, (_, id) => keyHint(id))) + ' ' : '';
+  const plain = p.plain ? glossify(escHtml(byMouse(p.plain)).replace(/\{(\w+)\}/g, (_, id) => keyHint(id))) + ' ' : '';
   // Do: the plain sentence with its keys; the exact inputs the ship flies open with the Details (copy audit, 2026-11-02)
   const exact = p.plain ? `${escHtml(p.do)} ` : '';
   return `<span class="do"><b>Do</b> ${plain || glossify(escHtml(p.do))}</span><span class="see"><b>See</b> ${glossify(escHtml(p.see))}<span class="cap-dodge"></span></span>` +
@@ -1317,9 +1338,9 @@ function setNote(html) { const el = $('lesson-note'); el.innerHTML = html || NOT
 const PRESET_ORDER = [...document.querySelectorAll('[data-preset]')].map(b => b.dataset.preset);
 function lessonEnd(key) {
   const p = PRESETS[key], next = PRESET_ORDER[PRESET_ORDER.indexOf(key) + 1], np = next && PRESETS[next];
-  const tryIt = p.try ? `<span class="try">Your turn: ${glossify(escHtml(p.try).replace(/\{(\w+)\}/g, (_, id) => keyHint(id)))}</span>` : '';
+  const tryIt = p.try ? `<span class="try">Your turn: ${glossify(escHtml(byMouse(p.try)).replace(/\{(\w+)\}/g, (_, id) => keyHint(id)))}</span>` : '';
   $('run-end').innerHTML = `<span class="take"><b>Takeaway</b>${glossify(escHtml(p.takeaway || p.see))}</span>${tryIt}` +
-    `<button id="run-fly" class="small" title="Stop the lesson and put you at its starting point, controls in your hands">Fly it yourself</button>` +
+    `<button id="run-fly" class="small" title="Stop the lesson and put you at its starting point, controls in your hands">Fly It Yourself</button>` +
     (np ? `<button id="run-next" class="small next">Next: ${escHtml(np.title)} →</button>` : '') + `<button id="run-again" class="small">Replay</button>`;
   $('run-fly').onclick = () => { const start = p.start; endManeuver(true); reset(start); $('run-msg').hidden = false; $('run-msg').textContent = 'You have the controls.'; $('run-end').textContent = ''; };
   if (np) $('run-next').onclick = () => document.querySelector(`[data-preset="${next}"]`).click();
@@ -1336,10 +1357,15 @@ const GROUP_OF = {}; document.querySelectorAll('#lessons .mgrid').forEach((g, i)
 function stage() { if (prefs.allReadouts) return 9; let s = 0; for (const k of [...(prefs.done || []), maneuver]) if (k && GROUP_OF[k] > s) s = GROUP_OF[k]; return s; }
 function applyStage() { const s = stage(); document.body.classList.toggle('stage-0', s === 0); }
 $('ro-all').onclick = () => { prefs.allReadouts = true; savePrefs(); applyStage(); };
-$('first').hidden = !!prefs.started; document.body.classList.toggle('fresh', !prefs.started);
+function showFirst(on) { $('first').hidden = !on; $('first-show').hidden = on; document.body.classList.toggle('fresh', on); }
+showFirst(!prefs.started);
 $('first-go').onclick = () => document.querySelector('[data-preset="scm-strafe"]').click();
-$('first-hide').onclick = () => { prefs.started = true; savePrefs(); $('first').hidden = true; document.body.classList.remove('fresh'); };
+$('first-hide').onclick = () => { prefs.started = true; savePrefs(); showFirst(false); $('first-show').focus(); };
+$('first-show').onclick = () => { prefs.started = false; savePrefs(); showFirst(true); $('first-go').focus(); $('first').scrollIntoView({ block: 'nearest' }); };
 let maneuver = null, dodge = null, run = null, frameRest = null;   // run: what the running lesson has measured so far   // dodge: sideways distance covered in the first 2 s of a maneuver
+// The first visit on a desktop starts with the controls: Star Citizen bindings or setup by hand, then lesson one.
+// Phones only watch, and a pilot who has been here before is never stopped.
+if (controls.firstRun && !prefs.started && matchMedia('(pointer: fine) and (min-width: 980px)').matches) controls.open(true, ctl.keys);
 markDone();   // ticks on finished lessons and the readout stage (needs maneuver declared)
 function markPreset(key) { document.querySelectorAll('[data-preset]').forEach(b => b.setAttribute('aria-pressed', b.dataset.preset === key)); }
 document.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => {
@@ -1347,9 +1373,11 @@ document.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => {
   dodge = p.dodge ? { t: 0, dist: 0 } : null;
   run = { t: 0, min: Infinity, peakG: 0, tvi: 0, rel: null, shown: false, chase: !!p.chase, rMin: Infinity, rMax: 0, tMin: 0, cloMax: -Infinity, offMax: 0, noseOn: null, rOn: 0, lagMax: 0, rLag: 0, rollEnd: null, turns: 0, st: 0 }; chase.range = CHASE.range; chase.y0 = S.x[1]; chase.z0 = S.x[2];
   startTarget(p);
-  $('run-name').textContent = p.title; $('run-result').textContent = ''; $('run-end').textContent = ''; $('run-msg').hidden = false; $('runbar').hidden = false;
+  $('run-name').textContent = p.title; $('run-result').textContent = ''; $('run-end').textContent = ''; $('runbar').hidden = false;
+  // what to look for, next to the views; the full See line is under them
+  $('run-msg').hidden = false; $('run-msg').innerHTML = `<b>Watch:</b> ${escHtml(watchFor(p.see))} <span class="do-exact">Move any flight control to take over.</span>`;
   setNote(lessonHtml(p));
-  if (!prefs.started) { prefs.started = true; savePrefs(); } $('first').hidden = true; document.body.classList.remove('fresh'); applyStage();
+  if (!prefs.started) { prefs.started = true; savePrefs(); } showFirst(false); applyStage();
   egg.chase(true);   // ride behind the ship with its limits in frame
   // the maneuver buttons sit below the views on phones: bring the views back into sight to watch it
   const v = document.querySelector('.views'), r = v.getBoundingClientRect();
@@ -1427,7 +1455,7 @@ function dynLines(gl, maxVerts, program, mode) {
     geometry.attributes.position.needsUpdate = true; geometry.setDrawRange(0, n); mesh.visible = n > 0; };
   return mesh;
 }
-// One draw call for many line segments of different colours (PLAN.md §9 draw-call budget).
+// One draw call for many line segments of different colors (PLAN.md §9 draw-call budget).
 const VS_VLINE = `attribute vec3 position; attribute vec4 color; uniform mat4 modelViewMatrix, projectionMatrix; varying vec4 vC;
 void main(){ vC = color; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }`;
 const FS_VLINE = `precision mediump float; varying vec4 vC; void main(){ gl_FragColor = vC; }`;
@@ -1546,7 +1574,7 @@ const qrotv = (q, v) => { const [x, y, z, w] = q, [a, b, c] = v;
 const FS_SHIP = `precision mediump float; varying vec3 vN; varying vec3 vC;
 void main(){ float d = 0.35 + 0.65*abs(dot(normalize(vN), normalize(vec3(0.4,0.8,0.5)))); gl_FragColor = vec4(vC*d, 1.0); }`;
 // The derived hull (assets/ships/gladius.glb, see docs/adr/004-ship-models.md): quantised positions and normals, uint8
-// RGBA vertex colours. The ship is plain white and the lighting carries the detail: a key light from above-front, a
+// RGBA vertex colors. The ship is plain white and the lighting carries the detail: a key light from above-front, a
 // cool fill from below-behind, a little sky term. Alpha 0 marks the emissive engine glow. Drawn two-sided.
 const VS_HULL = `attribute vec3 position; attribute vec3 normal; attribute vec4 color; uniform mat4 modelViewMatrix, projectionMatrix; uniform mat3 normalMatrix;
 varying vec3 vN; varying vec4 vC; void main(){ vN = normalMatrix*normal; vC = color; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }`;
@@ -1576,7 +1604,7 @@ const egg = !hasWebGL ? stubView : (() => {
   const shipT = new Transform(); shipT.setParent(scene);
   let aspect = 1.3;
   // Camera views. 3/4: behind and above (default). Side: square-on profile, which shows the egg's true shape:
-  // the ship (rest) sits off-centre toward the tail, 520 to the nose and 268 to the tail.
+  // the ship (rest) sits off-center toward the tail, 520 to the nose and 268 to the tail.
   let camMode = '34';
   const home = () => { const k = Math.max(1, 1.15 / aspect);
     if (camMode === 'side') camera.position.set(130, 0, 1650 * k); else camera.position.set(130 - 390 * k, 520 * k, 1500 * k);
@@ -1627,10 +1655,10 @@ const egg = !hasWebGL ? stubView : (() => {
   }).catch(e => console.warn('ship model not loaded, keeping the glyph:', e));
   (window.requestIdleCallback || (f => setTimeout(f, 300)))(() => requestAnimationFrame(loadHull), { timeout: 2000 });
   // Everything that moves (velocity arrow, trail, settle ray, thrust and dead-thrust arrows, the dodge ring and its
-  // reach lines) is one coloured line mesh: one draw call.
+  // reach lines) is one colored line mesh: one draw call.
   const dyn = colorLines(gl, 4096); dyn.renderOrder = 40; dyn.setParent(shipT);   // 10 s trail + path thread + rings
 
-  // Position grid, kept faint: world-fixed lines on the horizontal plane through the egg's centre. The egg is velocity
+  // Position grid, kept faint: world-fixed lines on the horizontal plane through the egg's center. The egg is velocity
   // space, so the ship holds still in it at a steady speed; the grid slides past with your position (at 0.4 x scale,
   // not to scale) so you can see the ship is moving. It fades out with distance from the middle.
   const GRID = 100, GRID_R = 1000, GRID_SLIDE = 0.4;
@@ -1658,9 +1686,9 @@ const egg = !hasWebGL ? stubView : (() => {
   ov.appendChild(tviIcon);
   const v3 = new Vec3();
   function place(el, p) { v3.set(...p); camera.project(v3); const w = canvas.parentElement.clientWidth, h = canvas.parentElement.clientHeight;
-    const on = v3.z < 1 && v3.z > -1; el.hidden = !on; if (on) { el.style.left = `${(v3.x + 1) / 2 * w}px`; el.style.top = `${(1 - v3.y) / 2 * h}px`; } }
+    const on = v3.z < 1 && v3.z > -1; el.hidden = !on; if (on) { const half = el.textContent.length * 3.6 + 10; el.style.left = `${Math.max(half, Math.min(w - half, (v3.x + 1) / 2 * w))}px`; el.style.top = `${(1 - v3.y) / 2 * h}px`; } }
 
-  // Chase cam: the orbit target rides on the middle of the dodge-room ring (centred on the nose axis at your forward
+  // Chase cam: the orbit target rides on the middle of the dodge-room ring (centerd on the nose axis at your forward
   // speed), and the distance is chosen so the whole ring and the wall ahead stay in frame, so the ship is always
   // seen against its limits: tight at the nose, wide mid-egg. You can still orbit it with the mouse.
   let follow = false, chaseD = 600, autoChase = false, prevMode = '34'; const HOME_T = [130, 0, 0];
@@ -1695,7 +1723,7 @@ const egg = !hasWebGL ? stubView : (() => {
     shipT.quaternion.set(...qView);
     const T = pt => qrotv(qTw, pt);   // a ship-frame render vector, in the egg's frame
     const rot = pt => qrotv(qView, pt);
-    { // ease the orbit target toward the ring's centre (chase) or the egg's centre; moving the target carries the camera along
+    { // ease the orbit target toward the ring's center (chase) or the egg's center; moving the target carries the camera along
       // (the camera keeps its orientation in space: it follows where the ship is, not which way it points)
       const want = rot(follow ? R3(vx, 0, 0) : HOME_T), t = orbit.target, k = follow ? 0.25 : 0.08;
       const dx = (want[0] - t.x) * k, dy = (want[1] - t.y) * k, dz = (want[2] - t.z) * k;
@@ -1747,7 +1775,7 @@ const egg = !hasWebGL ? stubView : (() => {
             const c = [0, 1, 2].map(k => (r[k] - al * u[k]) * PATH_WIDEN + u[k] * al / PATH_SQUEEZE);
             const pt = qrotv(inv, R3(...c)); const w = [pv[0] + pt[0], pv[1] + pt[1], pv[2] + pt[2]];
             if (prevP) dyn.seg(prevP, w, COL.path, 0.62); prevP = w; } } } }
-    // The ring and the reach lines carry Dodge Potential as colour and weight: white and three lines wide when the ship
+    // The ring and the reach lines carry Dodge Potential as color and weight: white and three lines wide when the ship
     // can still move far off its line, warn red and one line wide when the wall has taken that away (no metres are drawn
     // as lengths in velocity space). The extra lines sit one pixel in and out of the ring, so the weight reads on screen.
     const df = d.pinned ? 0 : d.dodge.frac, ringCol = ringMix(df), ringA = 0.6 + 0.3 * df;
@@ -1853,7 +1881,7 @@ const pilot = !hasWebGL ? stubView : (() => {
   const aimQ = d => { const n = Math.hypot(...d); if (n < 1e-9) return [0, 0, 0, 1]; const v = d.map(c => c / n), c = v[0];
     if (c < -0.9999) return [0, 1, 0, 0]; const ax = [0, -v[2], v[1]], s2 = Math.sqrt((1 + c) * 2); return [ax[0] / s2, ax[1] / s2, ax[2] / s2, s2 / 2]; };
   const place = (t, relShip, dirShip) => { t.position.set(...R3(...relShip)); const q = aimQ(R3(...dirShip)); t.quaternion.set(...q); };
-  const CHASE_CAM = [-42, 0, 11];   // third person: 42 m behind, 11 m above the ship's centre (ship frame), looking along the nose
+  const CHASE_CAM = [-42, 0, 11];   // third person: 42 m behind, 11 m above the ship's center (ship frame), looking along the nose
   function setThird(on) { thirdOn = !!on; ownT.visible = thirdOn && hullsReady; lastKey = '';
     if (thirdOn) { camera.position.set(...R3(...CHASE_CAM)); camera.lookAt(R3(80, 0, 0)); } else { camera.position.set(0, 0, 0); camera.lookAt([1, 0, 0]); }
     svg.style.display = $('ahud').style.display = thirdOn ? 'none' : ''; $('v-pilot').querySelector('.vtitle').textContent = thirdOn ? 'Chase' : 'Cockpit';
@@ -1875,10 +1903,10 @@ const pilot = !hasWebGL ? stubView : (() => {
     <g id="h-edge" fill="#7ef0c8"><path d="M0-9L16 0 0 9z"/></g>
     <g id="h-chs" stroke="#ff6a55" stroke-width="2" fill="none"><path d="M0-10L10 0 0 10-10 0z"/></g>
     <g id="h-chs-edge" fill="#ff6a55"><path d="M0-9L16 0 0 9z"/></g>
-    <text id="h-chs-lbl" fill="#ff6a55" text-anchor="middle" stroke="#03060a" stroke-opacity=".75" stroke-width="3" paint-order="stroke" font-family="ui-monospace, Menlo, monospace" font-size="12" font-weight="600"></text>
+    <text id="h-chs-lbl" fill="#ff6a55" text-anchor="middle" stroke="#03060a" stroke-opacity=".75" stroke-width="3" paint-order="stroke" font-family="JetBrains Mono, ui-monospace, monospace" font-size="12" font-weight="600"></text>
     <g id="h-tgt" stroke="#ff6a55" stroke-width="2" fill="none"><path d="M-16-9v-7h7M9-16h7v7M16 9v7h-7M-9 16h-7v-7"/><circle r="2" fill="#ff6a55" stroke="none"/>
-      <text id="h-tgt-lbl" y="-24" fill="#ff6a55" stroke="none" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="12" font-weight="600"></text></g>
-    <g id="h-tgt-edge" fill="#ff6a55"><path d="M0-9L16 0 0 9z"/><text y="-12" fill="#ff6a55" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="11" font-weight="600">target</text></g>`;
+      <text id="h-tgt-lbl" y="-24" fill="#ff6a55" stroke="none" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, monospace" font-size="12" font-weight="600"></text></g>
+    <g id="h-tgt-edge" fill="#ff6a55"><path d="M0-9L16 0 0 9z"/><text y="-12" fill="#ff6a55" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11" font-weight="600">target</text></g>`;
   const el = id => svg.querySelector(id);
   function resize() { const w = canvas.parentElement.clientWidth, h = canvas.parentElement.clientHeight; if (!w || !h) return; renderer.setSize(w, h);
     const vf = 2 * Math.atan(Math.tan(hfov * Math.PI / 360) / (w / h)) * 180 / Math.PI; camera.perspective({ aspect: w / h, fov: vf }); svg.setAttribute('viewBox', `0 0 ${w} ${h}`); ahud.resize(w, h); }
@@ -1902,7 +1930,7 @@ const pilot = !hasWebGL ? stubView : (() => {
     const rc = el('#h-ring circle'); rc.setAttribute('cx', cx); rc.setAttribute('cy', cy); rc.setAttribute('r', f * Math.tan(ringDeg * Math.PI / 180)); el('#h-ring').style.display = ringOn ? '' : 'none';
     const show = (id, x, y, on) => { const g = el(id); g.style.display = on ? '' : 'none'; if (on) g.setAttribute('transform', `translate(${x} ${y})`); };
     { // the chaser (Flee lessons only): a diamond where it is when it is on screen; within 30° of your tail (almost always:
-      // it sits on your starting line behind you) an arrow at the bottom centre, since a point straight behind has no
+      // it sits on your starting line behind you) an arrow at the bottom center, since a point straight behind has no
       // on-screen direction and would spin with every roll; otherwise an arrow at the edge pointing to it. All kept inside
       // the tool row at the top and the caption at the bottom; the label gives the range
       const on = !!(run && run.chase), lb = el('#h-chs-lbl');
@@ -1961,7 +1989,7 @@ function drawSlice(canvas, st, d, big) {
   c.beginPath(); c.arc(ox, oy, 225 * sc, 0, 2 * Math.PI); c.strokeStyle = 'rgba(90,169,230,.7)'; c.stroke();
   c.strokeStyle = 'rgba(135,150,171,.35)'; c.beginPath(); c.moveTo(...P(0, -290)); c.lineTo(...P(0, 545)); c.stroke();
   // top-down: seen from above, so only left/right shows across the page (page y = left); up/down strafe has no
-  // footprint here and the ship stays on the centre line, as in the Sideways Room bar
+  // footprint here and the ship stays on the center line, as in the Sideways Room bar
   const fwd = st.v[0], lat = -st.v[1], room = d.room;
   c.strokeStyle = d.pinned ? '#ff6a55' : '#e7edf5'; c.lineWidth = big ? 3 : 2; c.beginPath(); c.moveTo(...P(-room, fwd)); c.lineTo(...P(room, fwd)); c.stroke();
   if (d.settle) { c.setLineDash([5, 6]); c.strokeStyle = 'rgba(126,240,200,.6)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(ox, oy); c.lineTo(...P(-d.settle.p[1], d.settle.p[0])); c.stroke(); c.setLineDash([]); }
@@ -1980,15 +2008,15 @@ function drawSlice(canvas, st, d, big) {
   // your velocity point along the line is the closing speed (velocity space, so it is not where the chaser is)
   if (run && run.chase) { const cv = chaserVel(), [qx, qy] = P(-cv[1], cv[0]), s = big ? 13 : 6;
     c.strokeStyle = '#ff6a55'; c.lineWidth = big ? 2 : 1.4; c.beginPath(); c.moveTo(qx, qy - s); c.lineTo(qx + s, qy); c.lineTo(qx, qy + s); c.lineTo(qx - s, qy); c.closePath(); c.stroke();
-    if (big) { c.font = '600 12px ui-monospace, Menlo, monospace'; c.lineJoin = 'round'; c.textAlign = 'right'; c.strokeStyle = 'rgba(7,11,18,.9)'; c.lineWidth = 3.5;
+    if (big) { c.font = '600 12px "JetBrains Mono", ui-monospace, monospace'; c.lineJoin = 'round'; c.textAlign = 'right'; c.strokeStyle = 'rgba(7,11,18,.9)'; c.lineWidth = 3.5;
       const t = `chaser ${CHASE.speed} m/s`; c.textAlign = 'center'; c.strokeText(t, qx, qy + s + 16); c.fillStyle = '#ff6a55'; c.fillText(t, qx, qy + s + 16); } }
   if (tgt.on && tgt.range > 1e-6) { // the target's direction from the ship (the view is velocity space, so only the direction is drawn): a dashed ray and a diamond
     const r = tgt.range, dx = -tgt.rel[1] / r, dy = tgt.rel[0] / r, L = (big ? 110 : 60), [sx, sy] = P(lat, fwd), ex = sx + dx * L, ey = sy - dy * L;
     c.save(); c.strokeStyle = '#ff6a55'; c.lineWidth = big ? 1.5 : 1; c.setLineDash([4, 5]); c.beginPath(); c.moveTo(sx, sy); c.lineTo(ex, ey); c.stroke(); c.setLineDash([]);
     const k = big ? 6 : 4; c.fillStyle = '#ff6a55'; c.beginPath(); c.moveTo(ex, ey - k); c.lineTo(ex + k, ey); c.lineTo(ex, ey + k); c.lineTo(ex - k, ey); c.closePath(); c.fill();
-    if (big) { c.font = '600 11px ui-monospace, Menlo, monospace'; c.textAlign = dx >= 0 ? 'left' : 'right'; c.fillText(`target ${Math.round(r)} m`, ex + (dx >= 0 ? 10 : -10), ey + 4); }
+    if (big) { c.font = '600 11px "JetBrains Mono", ui-monospace, monospace'; c.textAlign = dx >= 0 ? 'left' : 'right'; c.fillText(`target ${Math.round(r)} m`, ex + (dx >= 0 ? 10 : -10), ey + 4); }
     c.restore(); }
-  if (big) { c.font = '600 12px ui-monospace, Menlo, monospace'; c.lineJoin = 'round';
+  if (big) { c.font = '600 12px "JetBrains Mono", ui-monospace, monospace'; c.lineJoin = 'round';
     // labels sit beside the ends they name (the ship rides on the nose at top speed), on a dark halo so lines never cut them
     const lbl = (t, x, y, col, align) => { c.textAlign = align; c.strokeStyle = 'rgba(7,11,18,.9)'; c.lineWidth = 3.5; c.strokeText(t, x, y); c.fillStyle = col; c.fillText(t, x, y); };
     lbl('nose 520', ...P(34, 540), '#f2a33a', 'left'); lbl('tail 268', ...P(34, -292), '#f2a33a', 'left'); lbl('394', ...P(404, -14), '#f2a33a', 'left'); lbl('SCM 225', ...P(150, 190), '#5aa9e6', 'left');
@@ -2017,7 +2045,7 @@ function drawPositions(c, x0, y0, bw, bh, box) {
   c.save();
   if (box) { c.fillStyle = 'rgba(7,11,18,.78)'; c.strokeStyle = 'rgba(140,165,205,.22)'; c.lineWidth = 1;
     c.beginPath(); c.roundRect ? c.roundRect(x0, y0, bw, bh, 7) : c.rect(x0, y0, bw, bh); c.fill(); c.stroke(); }
-  c.font = '600 10px ui-monospace, Menlo, monospace'; c.textAlign = 'left'; c.fillStyle = '#c4cedc'; c.fillText('Positions, last 10 s', x0 + 8, y0 + 12);
+  c.font = '600 10px "JetBrains Mono", ui-monospace, monospace'; c.textAlign = 'left'; c.fillStyle = '#c4cedc'; c.fillText('Positions, last 10 s', x0 + 8, y0 + 12);
   { // scale bar: a round number of metres that fits a quarter of the box
     const want = bw / 4 / sc, bar = [10, 20, 50, 100, 200, 500, 1000, 2000, 5000].reduce((b, v) => (v <= want ? v : b), 10);
     c.strokeStyle = 'rgba(196,206,220,.6)'; c.beginPath(); c.moveTo(x0 + 8, y0 + bh - 8); c.lineTo(x0 + 8 + bar * sc, y0 + bh - 8); c.stroke();
@@ -2044,7 +2072,7 @@ function drawDodgeCurve(c, { x0, y0, bw, bh }, d) {
   c.fillStyle = 'rgba(7,11,18,.78)'; c.strokeStyle = 'rgba(140,165,205,.22)'; c.lineWidth = 1;
   c.beginPath(); c.roundRect ? c.roundRect(x0, y0, bw, bh, 7) : c.rect(x0, y0, bw, bh); c.fill(); c.stroke();
   const gx = x0 + pad, gy = y0 + 18, X = vx => gx + vx / 520 * gw, Y = m => gy + gh - m / dg.max * gh;
-  c.font = '600 10px ui-monospace, Menlo, monospace'; c.textAlign = 'left'; c.fillStyle = '#c4cedc'; c.fillText('Dodge Potential, m', gx, y0 + 12);
+  c.font = '600 10px "JetBrains Mono", ui-monospace, monospace'; c.textAlign = 'left'; c.fillStyle = '#c4cedc'; c.fillText('Dodge Potential, m', gx, y0 + 12);
   c.strokeStyle = 'rgba(140,165,205,.3)'; c.beginPath(); c.moveTo(gx, Y(0)); c.lineTo(gx + gw, Y(0)); c.stroke();
   const tab = DODGE_TABLE[d.boost ? 'boost' : 'scm'];
   const rows = tab.held, rel = tab.released, f = Math.min(1, Math.max(0, ctl.thr / 100));
@@ -2145,7 +2173,7 @@ function caption(d) {
   if (Math.abs(S.roll || 0) > 1 && d.speed > 5) return (script && maneuver ? '' : 'Rolling: your sideways drift spins around the nose. ') +
     `Rolling ${Math.round(Math.abs(S.roll))} °/s · ${Math.round(d.side)} m/s sideways at ${Math.round(d.speed)} m/s · ${d.g.toFixed(1)} G.`;
   if (d.speed < 5) return d.boost ? 'Stopped, boosting: you can reach 520 m/s forward or 394 m/s sideways.'
-    : `Stopped, no boost: you can reach 225 m/s in any direction (Blue Ball).${script ? '' : ' Pick a lesson from the list, or hold Boost and fly.'}`;
+    : script ? 'Stopped, no boost: you can reach 225 m/s in any direction (Blue Ball).' : 'The ship sits where its velocity is: stopped is the middle, farther out is faster. The Blue Ball is your limit now, the Amber Egg with boost.';
   if (d.fwd < -5) return `Flying backwards at ${Math.round(-d.fwd)} m/s. The egg is shortest at the tail: ${d.boost ? 268 : 225} m/s.`;
   if (d.pinned && !d.boost && d.speed > 230) return 'Boost released: the flight computer is bleeding your speed back down to 225.';
   if (d.pinned && d.boost && d.fwd > 500) return `Top forward speed (${Math.round(d.fwd)} m/s): only ${Math.round(d.roomLeft)} m/s of sideways room left.`;
@@ -2170,7 +2198,7 @@ function glocView(v) {
   const hudOp = v ? String(v.hud) : '';
   $('hud').style.opacity = hudOp; $('ahud').style.opacity = hudOp;
   if (v) { glocEl.style.setProperty('--c', v.centre.toFixed(2)); glocEl.style.setProperty('--e', v.edge.toFixed(2)); glocEl.style.setProperty('--r', v.red.toFixed(2)); glocEl.style.setProperty('--r0', `${Math.round(100 - 65 * v.edge)}%`); }
-  const word = !v ? (script ? 'paused' : 'off') : { ok: 'clear', grey: 'grey-out', gone: 'HUD gone', blackout: 'BLACKED OUT' }[v.state];
+  const word = !v ? (script ? 'paused' : 'off') : { ok: 'clear', grey: 'gray-out', gone: 'HUD gone', blackout: 'BLACKED OUT' }[v.state];
   $('r-gloc').textContent = word; $('r-gloc').className = v && v.state !== 'ok' ? 'warn' : '';
   $('r-glocbar').style.width = v ? `${Math.min(100, PS.dose / gladius.pilot.blackDose * 100)}%` : '0%';
 }
@@ -2244,7 +2272,10 @@ function frame(now) {
     pilot.hud({ speed: d.fwd < -1 ? -d.speed : d.speed, speedCap: d.r, throttle: inp.u.f, g: gSmooth, gPeak, tank: S.tank, redZone: gladius.boost.redZonePct,
       boostActive: d.boost, boostLocked: !!S.c.boostLocked && !ctl.unlimited, unlimited: ctl.unlimited, mode: d.boost ? 'BOOST' : 'SCM',
       roll: S.roll || 0, pitch: S.pitch || 0, yaw: S.yaw || 0, anchorRollDps: anchorRoll(d), tviDeg: d.speed >= 3 ? d.tviDeg : null, maneuver: script && maneuver ? PRESETS[maneuver].title : '' }); $('cap-pilot').textContent = $('v-pilot').classList.contains('third') ? (d.speed < 3 ? 'Stopped: the space dust hangs still around your ship.' : `Behind your ship: the dust streams past at ${Math.round(d.speed)} m/s, ${Math.round(d.tviDeg)}° off your nose.`) : d.speed < 3 ? 'Stopped: the space dust hangs still. Move and it streams away from where you\'re heading.' : `The dust streams out of the TVI (circle with wings), ${Math.round(d.tviDeg)}° off your nose: that's where you're really going.`; }
-  if (visible('slice')) { drawSlice($('slice-big'), S, d, true); teach($('cap-slice'), d); }
+  if (visible('slice')) { drawSlice($('slice-big'), S, d, true); 
+    // the egg beside it already says what is happening; at rest this one says how to read the slice
+    if (visible('egg')) { const c = $('cap-slice'), t = !script && d.speed < 5 ? 'The same limits from above, nose up the screen: how far you can go sideways at each forward speed.' : ''; if (c._t !== t) { c._t = t; c._live = null; c.textContent = t; c.dataset.empty = String(!t); } }
+    else { $('cap-slice')._t = null; teach($('cap-slice'), d); } }
   roT += dt; if (roT > 0.08) { roT = 0;
     $('r-speed').textContent = Math.round(d.speed); $('r-fwd').textContent = Math.round(d.fwd); $('r-side').textContent = Math.round(d.side);
     $('r-room').textContent = Math.round(d.roomLeft);
@@ -2252,7 +2283,7 @@ function frame(now) {
       const room = Math.max(1, d.room), yMax = Math.sqrt(Math.max(0, d.room * d.room - S.v[2] * S.v[2]));
       $('rb-fill').style.left = `${50 - yMax / room * 50}%`; $('rb-fill').style.width = `${yMax / room * 100}%`;
       $('rb-ship').style.left = `${Math.min(100, Math.max(0, 50 - S.v[1] / room * 50))}%`; }
-    { // Dodge Potential: the number, its price, and a bar scaled to the table's maximum in the ring's colour ramp
+    { // Dodge Potential: the number, its price, and a bar scaled to the table's maximum in the ring's color ramp
       const dg = d.dodge, tile = $('vt-dodge');
       $('r-dodge').textContent = dg.ready ? Math.round(dg.best) : '–';
       // the price is range given to the chaser, so it shows only while there is one (the Flee lessons); at a standstill it
@@ -2262,7 +2293,7 @@ function frame(now) {
       $('r-dodgebar').style.width = `${Math.round(dg.frac * 100)}%`; tile.style.setProperty('--dodge', ringCss(d.pinned ? 0 : dg.frac)); }
     $('r-g').textContent = gSmooth.toFixed(1);
     { const atRest = !script && d.speed < 3; if (atRest !== frameRest) { frameRest = atRest; document.body.classList.toggle('at-rest', atRest); }
-      $('lg-chaser').hidden = !(run && run.chase);
+      $('lg-chaser').hidden = !(run && run.chase); $('lg-edge').hidden = !visible('pilot') || !d || d.speed < 3 || $('h-edge').style.display === 'none';
       const ro = $('ro-range'); ro.hidden = !(run && run.chase);   // the chaser exists only in the Flee lessons
       if (!ro.hidden) { $('r-range').textContent = Math.round(chase.range); const dv = CHASE.speed - qRot(qAtt, S.v)[0];
         $('r-range-rate').textContent = Math.abs(dv) < 0.5 ? 'holding' : dv > 0 ? `closing ${dv.toFixed(0)} m/s` : `opening ${(-dv).toFixed(0)} m/s`; } }
@@ -2279,9 +2310,8 @@ function frame(now) {
 }
 function resizeAll() { egg.resize(); pilot.resize(); }
 new ResizeObserver(resizeAll).observe(document.querySelector('.views'));
+document.fonts?.load('600 12px "JetBrains Mono"');
 applyTabs(); drawKnob(); setThr(0); resizeAll(); refreshHints(); requestAnimationFrame(frame);
-// First visit: set up controls, the way Stay On Target opens with its setup wizard.
-// First visit: the Star Citizen keyboard defaults apply silently; the Controls button opens the setup wizard.
 // For automated checks (headless browser runs): a read-only peek at the simulator's state.
 window.speedwallDebug = {
   get: () => { const dg = derive(S, currentInput()).dodge; return { S, run, chase, script, maneuver, dodge: { left: dg.left, right: dg.right, up: dg.up, down: dg.down, price: dg.price, windowS: dg.windowS, best: dg.best, max: dg.max, ready: dg.ready } }; },

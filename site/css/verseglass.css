@@ -1,0 +1,206 @@
+/* SPDX-FileCopyrightText: 2026 AdobeWan
+   SPDX-License-Identifier: MIT
+
+   Verseglass 2.3 (2026-12-27): the owner's design system, copied from its published tokens (Glass theme) and mode
+   rules. Do not edit values here: change them in Verseglass and copy again. Speedwall Lab's own choices (the teal
+   accent, Title Case controls) sit in index.html, after this file, as Verseglass's Adopting page asks.
+   Left out because this page never uses them: ship-maker themes and borders, widget lights, keycaps, heat maps.
+   Fonts: Barlow, Barlow Semi Condensed, JetBrains Mono (SIL OFL 1.1), Latin subsets in assets/fonts (ADR-006). */
+@font-face { font-family: "Barlow"; font-style: normal; font-weight: 400; font-display: swap; src: url(../assets/fonts/Barlow-Regular.woff2) format("woff2"); }
+@font-face { font-family: "Barlow"; font-style: normal; font-weight: 500; font-display: swap; src: url(../assets/fonts/Barlow-Medium.woff2) format("woff2"); }
+@font-face { font-family: "Barlow"; font-style: normal; font-weight: 600; font-display: swap; src: url(../assets/fonts/Barlow-SemiBold.woff2) format("woff2"); }
+@font-face { font-family: "Barlow Semi Condensed"; font-style: normal; font-weight: 600; font-display: swap; src: url(../assets/fonts/BarlowSemiCondensed-SemiBold.woff2) format("woff2"); }
+@font-face { font-family: "Barlow Semi Condensed"; font-style: normal; font-weight: 700; font-display: swap; src: url(../assets/fonts/BarlowSemiCondensed-Bold.woff2) format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 100 800; font-display: swap; src: url(../assets/fonts/JetBrainsMono.woff2) format("woff2"); }
+:root {
+  color-scheme: dark;
+  /* families */
+  --vg-font-ui: Barlow, Bahnschrift, "Segoe UI", system-ui, sans-serif;
+  --vg-font-label: "Barlow Semi Condensed", "Bahnschrift SemiCondensed", Bahnschrift, "Segoe UI", sans-serif;
+  --vg-font-data: "JetBrains Mono", "Cascadia Mono", Consolas, ui-monospace, monospace;
+  /* color */
+  --vg-navy-950: #04080D;
+  --vg-navy-900: #08111A;
+  --vg-navy-800: #0C1822;
+  --vg-navy-700: #13232F;
+  --vg-navy-600: #1B3040;
+  --vg-navy-500: #2A3A46;
+  --vg-steel-50: #EAF6FB;
+  --vg-steel-100: #D3E5EE;
+  --vg-steel-200: #B9CDD8;
+  --vg-steel-300: #8FA8B6;
+  --vg-steel-400: #6C8898;
+  --vg-steel-500: #4C6474;
+  --vg-cyan-200: #BDF3FF;
+  --vg-cyan-300: #8EEAFF;
+  --vg-cyan-400: #5FD8F5;
+  --vg-cyan-500: #47C3E6;
+  --vg-cyan-600: #3CB4D7;
+  --vg-cyan-700: #2878A0;
+  --vg-cyan-800: #195A73;
+  --vg-teal-400: #33D1B9;
+  --vg-gold-300: #FFD84D;
+  --vg-blue-200: #C4E3FF;
+  --vg-blue-300: #93CBFF;
+  --vg-blue-400: #5EAEFA;
+  --vg-blue-500: #2F8FE6;
+  --vg-blue-600: #1D6FBF;
+  --vg-blue-900: #06111C;
+  --vg-green-300: #45E29B;
+  --vg-amber-300: #FFB63F;
+  --vg-red-300: #FF4C5F;
+  --vg-focus: #FFD84D;
+  --vg-white: #FFFFFF;
+  --vg-black: #000000;
+  --vg-surface-ground: var(--vg-navy-950);
+  --vg-surface-glass: rgba(8, 17, 26, 0.92);
+  --vg-surface-glass-hud: rgba(8, 17, 26, 0.9);
+  --vg-surface-glass-menu: rgba(8, 17, 26, 0.96);
+  --vg-surface-ink-1: rgba(95, 216, 245, 0.04);
+  --vg-surface-ink-2: rgba(95, 216, 245, 0.08);
+  --vg-surface-ink-3: rgba(95, 216, 245, 0.14);
+  --vg-surface-scrim: rgba(4, 8, 13, 0.55);
+  --vg-text-1: var(--vg-steel-50);
+  --vg-text-2: var(--vg-steel-200);
+  --vg-text-3: var(--vg-steel-300);
+  --vg-text-on-accent: var(--vg-navy-950);
+  --vg-text-accent: var(--vg-cyan-300);
+  --vg-line-subtle: rgba(95, 216, 245, 0.1);
+  --vg-line-default: rgba(95, 216, 245, 0.16);
+  --vg-line-control: rgba(95, 216, 245, 0.48);
+  --vg-line-highlight: rgba(255, 255, 255, 0);
+  --vg-line-accent: var(--vg-cyan-400);
+  --vg-accent-default: var(--vg-cyan-400);
+  --vg-accent-hover: var(--vg-cyan-300);
+  --vg-accent-strong: var(--vg-cyan-500);
+  --vg-accent-soft: rgba(95, 216, 245, 0.1);
+  --vg-status-ok: var(--vg-green-300);
+  --vg-status-warn: var(--vg-amber-300);
+  --vg-status-danger: var(--vg-red-300);
+  --vg-status-danger-soft: rgba(255, 76, 95, 0.12);
+  --vg-focus-ring: var(--vg-gold-300);
+  --vg-surface-panel: #08111A;
+  --vg-surface-raised: #0C1822;
+  --vg-surface-plate: #13232F;
+  --vg-text-disabled: #6C8898;
+  --vg-text-selected: #5FD8F5;
+  --vg-line-strong: rgba(95, 216, 245, 0.62);
+  --vg-accent-selected: rgba(95, 216, 245, 0.2);
+  --vg-meter-fill: #33D1B9;
+  --vg-meter-track: #13232F;
+  --vg-status-warn-soft: rgba(255, 182, 63, 0.12);
+  --vg-status-ok-soft: rgba(69, 226, 155, 0.25);
+  /* spacing */
+  --vg-space-1: 4px;
+  --vg-space-2: 8px;
+  --vg-space-3: 12px;
+  --vg-space-4: 16px;
+  --vg-space-5: 20px;
+  --vg-space-6: 24px;
+  --vg-space-8: 32px;
+  --vg-space-10: 40px;
+  --vg-space-12: 48px;
+  /* radius */
+  --vg-radius-xs: 0px;
+  --vg-radius-sm: 0px;
+  --vg-radius-md: 0px;
+  --vg-radius-lg: 0px;
+  --vg-radius-xl: 0px;
+  --vg-radius-pill: 999px;
+  /* shadow */
+  --vg-shadow-raised: 0px 8px 24px -8px rgba(0, 0, 0, 0.5);
+  --vg-shadow-overlay: 0px 14px 44px 0px rgba(0, 0, 0, 0.65);
+  --vg-shadow-glow: 0px 0px 8px 0px rgba(95, 216, 245, 0.6);
+  --vg-shadow-text: 0 1px 2px rgba(0, 0, 0, 0.9);
+  /* size */
+  --vg-size-control: 36px;
+  --vg-size-control-sm: 28px;
+  --vg-size-control-lg: 44px;
+  --vg-size-touch: 44px;
+  --vg-size-panel-w: 352px;
+  --vg-size-icon: 20px;
+  --vg-size-icon-sm: 16px;
+  --vg-size-fab: 56px;
+  --vg-size-thumb: 16px;
+  --vg-size-switch-w: 36px;
+  --vg-size-switch-h: 20px;
+  --vg-size-chip-h: 24px;
+  --vg-size-meter-h: 8px;
+  --vg-size-track-h: 4px;
+  --vg-size-rail: 2px;
+  --vg-size-keel: 4px;
+  /* blur */
+  --vg-blur-panel: 12px;
+  --vg-blur-hud: 8px;
+  --vg-blur-menu: 16px;
+  /* fontSize */
+  --vg-text-xs: 12px;
+  --vg-text-sm: 14px;
+  --vg-text-md: 16px;
+  --vg-text-lg: 20px;
+  --vg-text-xl: 24px;
+  --vg-text-2xl: 28px;
+  --vg-text-3xl: 32px;
+  --vg-text-4xl: 40px;
+  --vg-text-5xl: 48px;
+  /* lineHeight */
+  --vg-leading-xs: 16px;
+  --vg-leading-sm: 20px;
+  --vg-leading-md: 24px;
+  --vg-leading-lg: 24px;
+  --vg-leading-xl: 32px;
+  --vg-leading-2xl: 32px;
+  --vg-leading-3xl: 40px;
+  --vg-leading-4xl: 40px;
+  --vg-leading-5xl: 48px;
+  /* letterSpacing */
+  --vg-tracking-caps: 0.12em;
+  --vg-tracking-wide: 0.04em;
+  --vg-tracking-normal: 0;
+  --vg-tracking-button: 0.08em;
+  /* fontWeight */
+  --vg-weight-regular: 400;
+  --vg-weight-medium: 500;
+  --vg-weight-semibold: 600;
+  --vg-weight-bold: 700;
+  /* duration */
+  --vg-duration-fast: 120ms;
+  --vg-duration-base: 180ms;
+  --vg-duration-slow: 260ms;
+  --vg-duration-enter: 220ms;
+  --vg-duration-exit: 140ms;
+  --vg-duration-long: 460ms;
+  --vg-duration-longer: 750ms;
+  --vg-duration-longest: 1500ms;
+  /* easing */
+  --vg-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --vg-ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+  --vg-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  /* cut */
+  --vg-cut-sm: 4px;
+  --vg-cut-md: 8px;
+  --vg-cut-lg: 12px;
+  /* textCase */
+  --vg-case-control: uppercase;
+  --vg-case-label: uppercase;
+}
+/* Transparency modes. The OS setting (Chromium 118 and later) and an in-app switch
+   both land on the same attribute, because some hosts, such as a streaming browser source, do not forward OS preferences. */
+@media (prefers-reduced-transparency: reduce) {
+  :root:not([data-vg-transparency="full"]) { --vg-surface-glass: var(--vg-navy-900); --vg-surface-glass-hud: var(--vg-navy-900);
+    --vg-surface-glass-menu: var(--vg-navy-900); --vg-blur-panel: 0px; --vg-blur-hud: 0px; --vg-blur-menu: 0px; }
+}
+:root[data-vg-transparency="reduced"] { --vg-surface-glass: var(--vg-navy-900); --vg-surface-glass-hud: var(--vg-navy-900);
+  --vg-surface-glass-menu: var(--vg-navy-900); --vg-blur-panel: 0px; --vg-blur-hud: 0px; --vg-blur-menu: 0px; }
+
+/* More contrast: lines go solid, tertiary text steps up a grade. */
+@media (prefers-contrast: more) {
+  :root { --vg-line-control: var(--vg-steel-300); --vg-line-default: var(--vg-steel-400); --vg-text-3: var(--vg-steel-200); }
+}
+:root[data-vg-contrast="more"] { --vg-line-control: var(--vg-steel-300); --vg-line-default: var(--vg-steel-400); --vg-text-3: var(--vg-steel-200); }
+
+/* Reduced motion: durations collapse to zero. Components read the tokens, so nothing else changes. */
+@media (prefers-reduced-motion: reduce) {
+  :root { --vg-duration-fast: 0ms; --vg-duration-base: 0ms; --vg-duration-slow: 0ms; --vg-duration-enter: 0ms; --vg-duration-exit: 0ms; --vg-duration-long: 0ms; --vg-duration-longer: 0ms; --vg-duration-longest: 0ms; }
+}
+:root[data-vg-motion="reduced"] { --vg-duration-fast: 0ms; --vg-duration-base: 0ms; --vg-duration-slow: 0ms; --vg-duration-enter: 0ms; --vg-duration-exit: 0ms; --vg-duration-long: 0ms; --vg-duration-longer: 0ms; --vg-duration-longest: 0ms; }

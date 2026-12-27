@@ -34,7 +34,7 @@ const WHITE = '#e7edf5';
 const RED = '#ff6a55';
 const AMBER = '#f2a33a';
 const SHADOW = '#03060a';
-const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace';
+const MONO = '"JetBrains Mono", ui-monospace, monospace';
 
 // Layout constants (px). Text widths are estimated from a monospace advance so layout
 // never has to measure the DOM.

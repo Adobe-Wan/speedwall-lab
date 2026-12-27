@@ -22,10 +22,21 @@ const test = base.extend({
   },
 });
 
-async function open(page, path = "index.html") {
+// A first desktop visit opens the Start step; most tests look at the page behind it, so they close it first.
+async function open(page, path = "index.html", { start = false } = {}) {
   await page.goto(path);
   await page.waitForFunction(() => window.speedwallDebug && window.speedwallDebug.dodgeTable().ready, null, { timeout: 90_000 });
+  if (!start && await page.locator("#ctl-dlg").isVisible()) await page.click("#c-x");
 }
+// Simulated controllers: axes and buttons are set from the test through window.__pads. Not a real stick.
+async function pads(page, ...ids) {
+  await page.addInitScript(list => {
+    window.__pads = list.map((id, index) => ({ index, id, connected: true, mapping: "", axes: Array(8).fill(0), buttons: Array.from({ length: 16 }, () => ({ pressed: false, value: 0 })) }));
+    navigator.getGamepads = () => window.__pads;
+  }, ids);
+}
+const axis = (page, pad, i, v) => page.evaluate(([p, a, x]) => { window.__pads[p].axes[a] = x; }, [pad, i, v]);
+const RIGHT = "VKB Gladiator EVO R (Vendor: 231d Product: 0200)", LEFT = "VKB Gladiator EVO L (Vendor: 231d Product: 0201)";
 async function lesson(page, key, seconds) {
   await page.click(`[data-preset="${key}"]`);
   await page.waitForFunction(T => { const r = window.speedwallDebug.get().run; return r && r.t >= T; }, seconds, { timeout: 90_000 });
@@ -183,15 +194,104 @@ test("Controls: Done is in reach, the mouse flies the nose on a first desktop vi
   const done = await page.locator("#c-close").boundingBox();
   expect(done.y + done.height).toBeLessThanOrEqual(768);
   await expect(page.locator("#c-mouse")).toBeChecked();
-  await expect(page.locator("#c-wizard")).toHaveText("Set up controls");
+  await expect(page.locator("#c-wizard")).toHaveText("Set Up Controls");
+  await expect(page.locator("#ctl-dlg .primary")).toHaveCount(1);
   await page.click("#c-x");
   await expect(page.locator("#ctl-dlg")).toBeHidden();
+});
+
+test("first visit: Start offers the bindings file and setup by hand, equal in size; it is not shown again", async ({ page }) => {
+  await open(page, "index.html", { start: true });
+  await expect(page.locator("#ctl-h")).toHaveText("Fly the Lessons With Your Own Controls");
+  await expect(page.locator(".rail [aria-current]")).toHaveText("Start");
+  const [a, b] = [await page.locator("#st-import").boundingBox(), await page.locator("#st-hand").boundingBox()];
+  expect([a.width, a.height, a.y]).toEqual([b.width, b.height, b.y]);
+  await page.click("#st-later");
+  await expect(page.locator("#first")).toBeVisible();
+  await page.reload();
+  await open(page, "index.html", { start: true });
+  await expect(page.locator("#ctl-dlg")).toBeHidden();
+});
+
+test("first visit: a Star Citizen bindings file fills the controls, the check shows them live, then lesson one runs", async ({ page }) => {
+  await pads(page, RIGHT, LEFT);
+  await open(page, "index.html", { start: true });
+  await page.click("#st-import");
+  await expect(page.locator("#wiz-path")).toContainText("actionmaps.xml");
+  await page.setInputFiles("#wiz-file", { name: "notes.xml", mimeType: "text/xml", buffer: Buffer.from("<ActionMaps/>") });
+  await expect(page.locator("#wiz-import-msg")).toContainText("no flight bindings");
+  const guid = pid => `{${pid}231D-0000-0000-0000-504944564944}`;
+  await page.setInputFiles("#wiz-file", { name: "actionmaps.xml", mimeType: "text/xml", buffer: Buffer.from(`<ActionMaps><ActionProfiles profileName="default">
+    <options type="joystick" instance="1" Product="VKB R ${guid("0200")}"/><options type="joystick" instance="2" Product="VKB L ${guid("0201")}"/>
+    <actionmap name="spaceship_movement"><action name="v_strafe_lateral"><rebind input="js2_x"/></action><action name="v_strafe_vertical"><rebind input="js2_y"/></action></actionmap>
+    </ActionProfiles></ActionMaps>`) });
+  await expect(page.locator("#ctl-h")).toHaveText("Check Your Controls");
+  // the file lists only changes: pitch, yaw and roll are the game's own joystick defaults; the throttle has none, so it is asked for
+  await expect(page.locator('[data-row="pitch"] .src')).toHaveText("VKB Gladiator EVO R · axis 2");
+  await expect(page.locator('[data-row="l"] .src')).toContainText("VKB Gladiator EVO L · axis 1");
+  await expect(page.locator(".c-ask")).toContainText("no stick or pedal for Throttle");
+  await axis(page, 1, 0, 0.8);
+  await expect(page.locator('[data-row="l"]')).toHaveClass(/ok/);
+  await expect(page.locator('[data-row="u"]')).not.toHaveClass(/ok/);
+  await axis(page, 1, 0, 0);
+  await page.click("#ck-ask");
+  await expect(page.locator(".ask")).toHaveText("Throttle forward");
+  await page.waitForTimeout(400);
+  await axis(page, 1, 2, -1);
+  await expect(page.locator("#ctl-h")).toHaveText("Check Your Controls");
+  await expect(page.locator('[data-row="f"] .src')).toHaveText("VKB Gladiator EVO L · axis 3 (inverted)");
+  await expect(page.locator(".c-ask")).toHaveCount(0);
+  // the lever stays where it was pushed: a parked control must not end the lesson
+  await page.click("#ck-go");
+  await expect(page.locator("#run-name")).toHaveText(/^Strafe From a Stop in SCM/);
+  await page.waitForFunction(() => window.speedwallDebug.get().script?.t > 1);
+  await axis(page, 1, 2, 0.2);
+  await expect(page.locator("#run-msg")).toHaveText(/You took over/);
+});
+
+test("setup by hand: a clear move binds, a close call asks which one, Previous Step undoes it", async ({ page }) => {
+  await pads(page, RIGHT);
+  await open(page, "index.html", { start: true });
+  await page.click("#st-hand");
+  await page.click("#wiz-next");
+  await expect(page.locator(".ask")).toHaveText("Pitch (nose up)");
+  await page.waitForTimeout(300);
+  await axis(page, 0, 0, 0.3);   // the stick bleeds sideways a little: not a close call
+  await axis(page, 0, 1, 1);
+  await expect(page.locator(".ask")).toHaveText("Yaw (nose right)");
+  await expect(page.locator(".c-conf")).toContainText("Pitch → VKB Gladiator EVO R · axis 2");
+  await expect(page.locator("#wiz-wait")).toBeVisible();   // still held: it must not bind yaw when it is let go
+  await axis(page, 0, 0, 0); await axis(page, 0, 1, 0);
+  await expect(page.locator("#wiz-wait")).toBeHidden();
+  await page.waitForTimeout(500);
+  await axis(page, 0, 5, 0.9); await axis(page, 0, 0, 0.8);
+  await expect(page.locator(".ask")).toHaveText("Which One Is Yaw (nose right)?");
+  await page.click('[data-pick="0"]');
+  await expect(page.locator(".ask")).toHaveText("Roll right");
+  await axis(page, 0, 5, 0); await axis(page, 0, 0, 0);
+  await page.click("#wiz-back");
+  await expect(page.locator(".ask")).toHaveText("Yaw (nose right)");
+});
+
+test("definitions open from the keyboard and stay inside the window; First Flight can be brought back", async ({ page }) => {
+  await open(page);
+  await page.locator('#vitals .term', { hasText: "Flight Mode" }).focus();
+  await expect(page.locator("#tip")).toContainText("Which limit applies now");
+  const t = await page.locator("#tip").boundingBox(), vp = page.viewportSize();
+  expect(t.x >= 0 && t.x + t.width <= vp.width && t.y >= 0 && t.y + t.height <= vp.height).toBe(true);
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#tip")).toBeHidden();
+  await page.click("#first-hide");
+  await expect(page.locator("#first")).toBeHidden();
+  await page.click("#first-show");
+  await expect(page.locator("#first")).toBeVisible();
 });
 
 test.describe("phone", () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   test("tabs name the views and the desktop switch is hidden", async ({ page }) => {
-    await open(page);
+    await open(page, "index.html", { start: true });
+    await expect(page.locator("#ctl-dlg")).toBeHidden();   // phones only watch: no setup
     await expect(page.locator(".tabs")).toBeVisible();
     await expect(page.locator(".vswitch").first()).toBeHidden();
     await page.click("#tab-slice");

@@ -1,11 +1,14 @@
 // SPDX-FileCopyrightText: 2026 AdobeWan
 // SPDX-License-Identifier: MIT
 //
-// Controls: bindings for keyboard, mouse, joysticks/HOTAS, pedals and gamepads; a setup wizard; and
-// import of a Star Citizen bindings file. Device matching and the "move it to bind it" capture are adapted
-// from Stay On Target (https://github.com/Adobe-Wan/stay-on-target, MIT).
+// Controls: bindings for keyboard, mouse, joysticks/HOTAS, pedals and gamepads. A first visit starts here: import
+// the Star Citizen bindings file or set up by hand, check every control, then fly the first lesson. The flow, the
+// device matching and the "move it to bind it" capture are adapted from Stay On Target
+// (https://github.com/Adobe-Wan/stay-on-target, MIT).
 //
-// Model: six logical axes (f strafe fwd/back, l strafe left/right, u strafe up/down, roll, pitch, yaw), each
+import { createAxisWatch, WATCH } from './axis-watch.mjs';
+
+// Model: six logical axes (f throttle, l strafe left/right, u strafe up/down, roll, pitch, yaw), each
 // driven by a device axis and/or a pair of buttons (pos / neg), plus two buttons (boost, brake).
 
 const STORE = 'speedwall.controls.v2';
@@ -15,29 +18,30 @@ export const BUTTONS = ['boost', 'brake'];
 /** What the player flies with; the wizard's checkboxes. They shape the prompts. */
 export const KINDS = ['keyboard', 'mouse', 'stick', 'pedals', 'gamepad'];
 
-// The essential bindings, in Star Citizen's words, in the order the wizard asks for them.
+// The essential bindings, in Star Citizen's words, in the order the wizard asks for them: point the nose, move, then the
+// buttons. Forward and back is the throttle; it is never called a strafe.
 // target: [logical axis, sign] or ['button', name]. pair: the step an axis capture also covers.
 // short: the name used in conflict warnings. kb: the Star Citizen keyboard default. tip: advice per device kind.
-// note: always shown. hint: the old one-line hint, kept for callers that read it.
+// note: always shown.
 export const STEPS = [
-  { id: 'strafeUp', label: 'Strafe up', short: 'Strafe up', target: ['u', +1], pair: 'strafeDown', kb: 'Space', hint: 'Default: Space.' },
-  { id: 'strafeDown', label: 'Strafe down', short: 'Strafe down', target: ['u', -1], pair: 'strafeUp', kb: 'Left Ctrl', hint: 'Default: Left Ctrl.' },
-  { id: 'strafeLeft', label: 'Strafe left', short: 'Strafe left', target: ['l', -1], pair: 'strafeRight', kb: 'A', tip: { stick: 'A thumb stick on the throttle works too.', gamepad: 'Push the left stick left.' }, hint: 'Default: A. A thumb stick on the throttle works too.' },
-  { id: 'strafeRight', label: 'Strafe right', short: 'Strafe right', target: ['l', +1], pair: 'strafeLeft', kb: 'D', hint: 'Default: D.' },
-  { id: 'throttleFwd', label: 'Throttle forward', short: 'Throttle forward', target: ['f', +1], pair: 'throttleBack', kb: 'W', tip: { stick: 'Push a throttle lever fully forward.', gamepad: 'Push the left stick forward.' }, hint: 'Default: W. Push a throttle lever fully forward.' },
-  { id: 'throttleBack', label: 'Throttle back', short: 'Throttle back', target: ['f', -1], pair: 'throttleFwd', kb: 'S', hint: 'Default: S.' },
-  { id: 'pitchUp', label: 'Pitch (nose up)', short: 'Pitch up', target: ['pitch', +1], pair: 'pitchDown', mouse: 'y', mouseDefault: true, tip: { stick: 'Pull the stick back.', gamepad: 'Pull the right stick back.' }, hint: 'Pull the stick back. Default: the mouse.' },
-  { id: 'pitchDown', label: 'Pitch (nose down)', short: 'Pitch down', target: ['pitch', -1], pair: 'pitchUp', mouse: 'y', note: 'Only asked if pitch is on keys or buttons.', hint: 'Only asked if pitch is on keys or buttons.' },
-  { id: 'yawRight', label: 'Yaw (nose right)', short: 'Yaw right', target: ['yaw', +1], pair: 'yawLeft', mouse: 'x', mouseDefault: true, tip: { stick: 'Twist the stick right.', pedals: 'Push the right pedal.', gamepad: 'Push the right stick right.' }, hint: 'Twist the stick or press the right pedal. Default: the mouse.' },
-  { id: 'yawLeft', label: 'Yaw (nose left)', short: 'Yaw left', target: ['yaw', -1], pair: 'yawRight', mouse: 'x', note: 'Only asked if yaw is on keys or buttons.', hint: 'Only asked if yaw is on keys or buttons.' },
-  { id: 'boost', label: 'Boost (afterburner)', short: 'Boost', target: ['button', 'boost'], kb: 'Left Shift', note: 'Hold to boost.', hint: 'Default: Left Shift. Hold to boost.' },
-  { id: 'rollLeft', label: 'Roll left', short: 'Roll left', target: ['roll', -1], pair: 'rollRight', kb: 'Q', hint: 'Default: Q.' },
-  { id: 'rollRight', label: 'Roll right', short: 'Roll right', target: ['roll', +1], pair: 'rollLeft', kb: 'E', hint: 'Default: E.' },
-  { id: 'brake', label: 'Spacebrake (optional)', short: 'Spacebrake', target: ['button', 'brake'], kb: 'X', hint: 'Default: X.' },
+  { id: 'pitchUp', label: 'Pitch (nose up)', short: 'Pitch up', target: ['pitch', +1], pair: 'pitchDown', mouse: 'y', mouseDefault: true, tip: { stick: 'Pull the stick back.', gamepad: 'Pull the right stick back.' } },
+  { id: 'pitchDown', label: 'Pitch (nose down)', short: 'Pitch down', target: ['pitch', -1], pair: 'pitchUp', mouse: 'y', note: 'Only asked if pitch is on keys or buttons.' },
+  { id: 'yawRight', label: 'Yaw (nose right)', short: 'Yaw right', target: ['yaw', +1], pair: 'yawLeft', mouse: 'x', mouseDefault: true, tip: { stick: 'Use whatever turns your nose right: the stick, a twist or a pedal.', pedals: 'Push the right pedal.', gamepad: 'Push the right stick right.' } },
+  { id: 'yawLeft', label: 'Yaw (nose left)', short: 'Yaw left', target: ['yaw', -1], pair: 'yawRight', mouse: 'x', note: 'Only asked if yaw is on keys or buttons.' },
+  { id: 'rollRight', label: 'Roll right', short: 'Roll right', target: ['roll', +1], pair: 'rollLeft', kb: 'E', tip: { stick: 'Use whatever rolls you right: the stick, a twist or a pedal.' } },
+  { id: 'rollLeft', label: 'Roll left', short: 'Roll left', target: ['roll', -1], pair: 'rollRight', kb: 'Q' },
+  { id: 'strafeRight', label: 'Strafe right', short: 'Strafe right', target: ['l', +1], pair: 'strafeLeft', kb: 'D', tip: { stick: 'A thumb stick on the throttle works too.', gamepad: 'Push the left stick right.' } },
+  { id: 'strafeLeft', label: 'Strafe left', short: 'Strafe left', target: ['l', -1], pair: 'strafeRight', kb: 'A' },
+  { id: 'strafeUp', label: 'Strafe up', short: 'Strafe up', target: ['u', +1], pair: 'strafeDown', kb: 'Space' },
+  { id: 'strafeDown', label: 'Strafe down', short: 'Strafe down', target: ['u', -1], pair: 'strafeUp', kb: 'Left Ctrl' },
+  { id: 'throttleFwd', label: 'Throttle forward', short: 'Throttle forward', target: ['f', +1], pair: 'throttleBack', kb: 'W', tip: { stick: 'Push the throttle forward.', gamepad: 'Push the left stick forward.' } },
+  { id: 'throttleBack', label: 'Throttle back', short: 'Throttle back', target: ['f', -1], pair: 'throttleFwd', kb: 'S' },
+  { id: 'boost', label: 'Boost (afterburner)', short: 'Boost', target: ['button', 'boost'], kb: 'Left Shift', note: 'Hold to boost.' },
+  { id: 'brake', label: 'Spacebrake (optional)', short: 'Spacebrake', target: ['button', 'brake'], kb: 'X' },
 ];
-/** The rows of the summary: the six logical axes, then the two buttons. */
-export const ROWS = ['f', 'l', 'u', 'roll', 'pitch', 'yaw', 'boost', 'brake'];
-export const ROW_NAMES = { f: 'Throttle (strafe forward / back)', l: 'Strafe left / right', u: 'Strafe up / down', roll: 'Roll', pitch: 'Pitch', yaw: 'Yaw', boost: 'Boost', brake: 'Spacebrake' };
+/** The rows of the summary: the six flight jobs in the order the wizard asks, then the two buttons. */
+export const ROWS = ['pitch', 'yaw', 'roll', 'l', 'u', 'f', 'boost', 'brake'];
+export const ROW_NAMES = { f: 'Throttle', l: 'Strafe Left / Right', u: 'Strafe Up / Down', roll: 'Roll', pitch: 'Pitch', yaw: 'Yaw', boost: 'Boost', brake: 'Spacebrake' };
 const ROW_SHORT = { f: 'Throttle', l: 'Strafe left / right', u: 'Strafe up / down', roll: 'Roll', pitch: 'Pitch', yaw: 'Yaw', boost: 'Boost', brake: 'Spacebrake' };
 const rowOf = (st) => (st.target[0] === 'button' ? st.target[1] : st.target[0]);
 /** Indices into STEPS of the steps that set one summary row, in wizard order. */
@@ -121,6 +125,7 @@ function sanitize(j) {
   if (Array.isArray(j.kinds)) m.kinds = KINDS.filter((k) => j.kinds.includes(k));
   return m;
 }
+const STILL_MS = 150; // no axis moving for this long counts as at rest (time, not frames: a slow page must not wait longer)
 // Some browsers report a joystick hat as an axis that rests outside -1..1 (e.g. 1.2857): never treat it as an axis.
 const isHat = (v) => Math.abs(v) > 1.05;
 
@@ -208,8 +213,8 @@ export function stepPrompt(st, kinds, buttonsOnly = false) {
   if (press.length) ways.push('press a ' + (press.length === 3 ? `${press[0]}, ${press[1]} or ${press[2]}` : press.join(' or ')));
   if (!isBtn) {
     const mv = [];
-    if ((js || ped) && !yawPedal) mv.push('an axis');
-    if (gp) mv.push('a stick');
+    if ((js || ped) && !yawPedal) mv.push('a stick or pedal');
+    else if (gp) mv.push('a stick');
     if (mv.length) ways.push('move ' + mv.join(' or '));
   }
   if (mouse) ways.push('use the mouse');
@@ -222,24 +227,150 @@ export function stepPrompt(st, kinds, buttonsOnly = false) {
   return { text: text[0].toUpperCase() + text.slice(1) + '.', tip: tips.join(' '), mouse };
 }
 
-// New styles for the controls dialog, on Verseglass tokens (defined in index.html). The rest (.binds, .brow, .ask, .meter, .kinds...) live in index.html.
+// ---------- Star Citizen bindings (pure: tested in tools/tests/controls.test.mjs) ----------
+// The game writes down only what the pilot changed. These are its own defaults for the first joystick, used when the
+// file neither binds nor clears that job on a stick. The other three jobs have no joystick default in the game.
+const SC_STICK_DEFAULTS = { pitch: 'y', yaw: 'x', roll: 'rotz' };
+const IMPORT_AXES = [['pitch', 'pitch'], ['yaw', 'yaw'], ['roll', 'roll'], ['strafeLat', 'l'], ['strafeVert', 'u'], ['strafeLong', 'f']];
+/**
+ * A parsed Star Citizen bindings file as this page's map.
+ * @param {object} sc the sc-bindings module
+ * @param {object} r parseActionmaps() result
+ * @param {object} base the current map (deadzone, mouse and device kinds are kept)
+ * @param {object[]} pads connectedPads()
+ * @returns {{ ok: boolean, message?: string, map?: object, count: number, stick: boolean, onKeys: string[], skipped: string[] }}
+ *   `onKeys`: jobs a stick pilot's file has no stick or pedal for, so they stay on the keyboard until bound.
+ */
+export function mapFromActionmaps(sc, r, base, pads = []) {
+  const d = scDefaults(); d.deadzone = base.deadzone; d.mouse = { ...base.mouse }; d.kinds = base.kinds || [];
+  const skipped = [], fail = (message) => ({ ok: false, message, count: 0, stick: false, onKeys: [], skipped });
+  const keyOf = (dv, inst) => dv?.vidPid || (dv?.product ? prettyName(dv.product).toLowerCase() : `js${inst}`);
+  const isJs = (x) => x.type === 'joystick';
+  const devFor = (e) => {
+    if (e.device === 'gp') return { key: '*standard*', nth: 0, id: r.devices.find((x) => x.type === 'gamepad' && x.instance === e.instance)?.product || 'Gamepad' };
+    const dv = r.devices.find((x) => x.instance === e.instance && isJs(x)), k = keyOf(dv, e.instance);
+    // identical sticks: the game numbers them; the 2nd one in the file is taken as the 2nd one the browser sees
+    const nth = r.devices.filter((x) => isJs(x) && x.instance < e.instance && keyOf(x, x.instance) === k).length;
+    const live = pads.find((p) => p.key === k && p.nth === nth);
+    return { key: k, nth, id: live?.id || dv?.product || `Joystick ${e.instance}` };
+  };
+  const axisOf = (e) => {
+    if (e.axis === 'slider2') { skipped.push(e.scInput); return null; } // browsers report one slider per device
+    const idx = sc.browserAxisIndex(e.axis, e.device === 'gp' ? 'gamepad' : 'joystick');
+    return idx == null || idx < 0 ? null : { t: 'axis', ...devFor(e), axis: idx, inv: !!e.invert };
+  };
+  const conv = (e) => {
+    if (e.modifiers?.length || e.kind === 'hat' || e.kind === 'wheel') { skipped.push(e.scInput); return null; }
+    if (e.device === 'kb' && e.code) return key(e.code);
+    if (e.device === 'mouse' && e.kind === 'axis' && /^(x|y)$/.test(e.axis || '')) return { t: 'mouse', axis: e.axis, inv: !!e.invert };
+    if (e.device !== 'js' && e.device !== 'gp') return null;
+    if (e.kind === 'button' && e.button != null) return { t: 'btn', ...devFor(e), button: e.button };
+    return e.kind === 'axis' ? axisOf(e) : null;
+  };
+  const listed = (action) => (Object.hasOwn(r.bindings, action) ? r.bindings[action] : []);
+  const replaced = new Set(), ranks = {}; let count = 0;
+  const list = (target, sign) => (target[0] === 'button' ? d.buttons[target[1]] : sign > 0 ? d.axes[target[0]].pos : d.axes[target[0]].neg);
+  const put = (action, target) => {
+    for (const e of listed(action)) {
+      const b = conv(e); if (!b) continue;
+      count++;
+      if (b.t === 'axis' || b.t === 'mouse') {
+        // several devices can fly one job in the game; here one does: what is plugged in, then stick, gamepad, mouse
+        const rank = b.t === 'mouse' ? 0 : (b.key === '*standard*' ? 1 : 2) + (padFor(b, pads) ? 2 : 0);
+        if (target[0] !== 'button' && rank >= (ranks[target[0]] ?? 0)) { ranks[target[0]] = rank; d.axes[target[0]].axis = b; }
+        continue;
+      }
+      const sign = target[1] * (e.sign || 1), l = list(target, sign), id = `${target[0]}${target[0] === 'button' ? target[1] : sign}`;
+      if (!replaced.has(id)) { l.length = 0; replaced.add(id); }
+      l.push(b);
+    }
+  };
+  put('strafeUp', ['u', 1]); put('strafeDown', ['u', -1]); put('strafeLeft', ['l', -1]); put('strafeRight', ['l', 1]);
+  put('throttleFwd', ['f', 1]); put('throttleBack', ['f', -1]); put('rollLeft', ['roll', -1]); put('rollRight', ['roll', 1]);
+  for (const [action, row] of IMPORT_AXES) put(action, [row, 1]);
+  put('boost', ['button', 'boost']); put('spacebrake', ['button', 'brake']);
+
+  const first = r.devices.find((x) => isJs(x) && x.instance === 1);
+  const stick = Object.values(r.bindings).flat().some((e) => e.device === 'js') || !!(first && pads.some((p) => p.key === keyOf(first, 1)));
+  if (stick && first) for (const [job, axis] of Object.entries(SC_STICK_DEFAULTS)) {
+    if (listed(job).some((e) => e.device === 'js') || r.cleared?.includes(`js:${job}`)) continue;
+    if ((ranks[job] ?? 0) > (pads.some((p) => p.key === keyOf(first, 1)) ? 4 : 2)) continue; // a gamepad that is plugged in, with no stick
+    d.axes[job].axis = axisOf({ device: 'js', instance: 1, axis, invert: !!r.inverts?.[`joystick:1:${job}`], scInput: `js1_${axis}` }); count++;
+  }
+  if (!count) return fail(`That file has no flight bindings in it.${r.warnings?.length ? ` ${r.warnings[0]}` : ''} Choose actionmaps.xml from the folder above, or set up by hand.`);
+  d.mouse.enabled = AXES.some((a) => d.axes[a].axis?.t === 'mouse') && base.mouse.enabled !== false;
+  d.source = 'import';
+  const onPad = (row) => d.axes[row].axis?.t === 'axis' || [...d.axes[row].pos, ...d.axes[row].neg].some((b) => b.t === 'btn');
+  return { ok: true, map: d, count, stick, onKeys: stick ? AXES.filter((a) => !onPad(a)) : [], skipped: [...new Set(skipped)] };
+}
+/** Swap two identical devices everywhere in a map: browsers can't say which twin is left and which is right. */
+export function swapTwins(m, devKeyId) {
+  const out = structuredClone(m), flip = (b) => { if (b && b.key === devKeyId) b.nth = b.nth ? 0 : 1; };
+  for (const a of AXES) { flip(out.axes[a].axis); out.axes[a].pos.forEach(flip); out.axes[a].neg.forEach(flip); }
+  for (const n of BUTTONS) out.buttons[n].forEach(flip);
+  return out;
+}
+
+// Styles for the controls dialog, on Verseglass tokens (css/verseglass.css); the shared pieces (.cut, .fine, .eyebrow) live in index.html.
 const CSS = `
-dialog .c-conf { display: flex; gap: var(--vg-space-3); align-items: center; justify-content: space-between; border: 1px solid var(--vg-line-accent); background: var(--vg-accent-soft); border-radius: var(--vg-radius-sm); padding: var(--vg-space-2) var(--vg-space-2) var(--vg-space-2) var(--vg-space-3); margin: 0 0 var(--vg-space-3); font-size: var(--vg-text-sm); line-height: var(--vg-leading-sm); }
+#ctl-dlg { width: min(960px, calc(100vw - 32px)); }
+#ctl-dlg h3 { margin: 0; font: var(--vg-weight-bold) var(--vg-text-lg)/var(--vg-leading-lg) var(--vg-font-label); letter-spacing: var(--vg-tracking-wide); color: var(--vg-text-1); }
+.rail { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--vg-space-2); margin: 0 0 var(--vg-space-4); padding: 0; font: var(--vg-weight-semibold) var(--vg-text-xs)/var(--vg-leading-xs) var(--vg-font-label); letter-spacing: var(--vg-tracking-wide); color: var(--vg-text-3); }
+.rail li { border-top: 2px solid var(--vg-line-default); padding-top: var(--vg-space-2); }
+.rail li.past { border-color: var(--vg-line-control); }
+.rail li[aria-current] { border-color: var(--vg-accent-default); color: var(--vg-text-accent); }
+.ways { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--vg-space-4); margin: var(--vg-space-4) 0; }
+.way { position: relative; display: flex; flex-direction: column; gap: var(--vg-space-2); padding: var(--vg-space-4) var(--vg-space-4) var(--vg-space-4) var(--vg-space-5); border: 1px solid var(--vg-line-control); --cut-line: var(--vg-line-control); background-color: var(--vg-surface-ink-1); }
+.way::before { content: ""; position: absolute; left: -1px; top: -1px; bottom: -1px; width: var(--vg-size-keel); background: var(--vg-accent-default); }
+.way p { margin: 0; color: var(--vg-text-2); } .way .eyebrow { color: var(--vg-text-accent); } .way button { margin-top: auto; }
+dialog button.big { min-height: var(--vg-size-control-lg); font-size: var(--vg-text-md); }
+.howto-steps { margin: 0 0 var(--vg-space-3); padding: 0; list-style: none; counter-reset: how; display: grid; gap: var(--vg-space-4); color: var(--vg-text-2); }
+.howto-steps > li { counter-increment: how; position: relative; padding-left: var(--vg-space-8); }
+.howto-steps > li::before { content: counter(how); position: absolute; left: 0; top: 0; width: 20px; text-align: center; font: var(--vg-weight-medium) var(--vg-text-sm)/var(--vg-leading-sm) var(--vg-font-data); color: var(--vg-accent-default); }
+.howto-steps b { color: var(--vg-text-1); font-weight: var(--vg-weight-semibold); }
+.howto-steps .fine { display: block; }
+.howto-steps .path { display: flex; gap: var(--vg-space-2); align-items: center; margin: var(--vg-space-2) 0; }
+.howto-steps .path code { flex: 1; min-width: 0; padding: var(--vg-space-2); background: var(--vg-surface-ink-2); overflow-wrap: anywhere; }
+dialog .kinds { grid-template-columns: repeat(auto-fit, minmax(152px, 1fr)); }
+label.file { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--vg-space-3); min-height: 72px; margin-top: var(--vg-space-2); border: 1px dashed var(--vg-line-control); background: var(--vg-surface-ink-1); padding: var(--vg-space-3); cursor: pointer; }
+label.file:hover, label.file.over { border-color: var(--vg-accent-default); background: var(--vg-accent-soft); }
+label.file:focus-within { outline: 2px solid var(--vg-focus-ring); outline-offset: -2px; }
+label.file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+label.file .btnlike { padding: var(--vg-space-2) var(--vg-space-4); background: var(--vg-accent-default); color: var(--vg-text-on-accent); font: var(--vg-weight-semibold) var(--vg-text-sm)/var(--vg-leading-sm) var(--vg-font-label); letter-spacing: var(--vg-tracking-button); }
+dialog .c-conf { display: flex; gap: var(--vg-space-3); align-items: center; border: 1px solid var(--vg-status-ok); padding: var(--vg-space-2) var(--vg-space-3); margin: 0 0 var(--vg-space-3); }
 dialog .c-conf p { margin: 0; min-width: 0; overflow-wrap: anywhere; }
-dialog .c-conf.warn { border-color: var(--vg-status-danger); background: var(--vg-status-danger-soft); }
-dialog .c-warnline { display: block; color: var(--vg-status-danger); margin-top: 2px; }
-dialog button.c-act { padding: 3px var(--vg-space-3); min-height: var(--vg-size-control-sm); font-size: var(--vg-text-xs); line-height: var(--vg-leading-xs); flex: none; }
-dialog .c-box { border: 1px solid var(--vg-status-danger); background: var(--vg-status-danger-soft); border-radius: var(--vg-radius-sm); padding: var(--vg-space-2) var(--vg-space-3); margin: 0 0 var(--vg-space-3); font-size: var(--vg-text-sm); line-height: var(--vg-leading-sm); }
+dialog .c-conf.warn { border-color: var(--vg-status-warn); background: var(--vg-status-warn-soft); }
+dialog .c-warnline { display: block; color: var(--vg-status-warn); margin-top: 2px; }
+dialog button.c-act { padding: 3px var(--vg-space-2); min-height: var(--vg-size-control-sm); font-size: var(--vg-text-xs); line-height: var(--vg-leading-xs); flex: none; }
+dialog .c-box { border: 1px solid var(--vg-status-warn); background: var(--vg-status-warn-soft); padding: var(--vg-space-2) var(--vg-space-3); margin: 0 0 var(--vg-space-3); color: var(--vg-text-1); }
 dialog .c-box p { margin: 2px 0; }
 dialog .c-box.c-auto { border-color: var(--vg-line-default); background: var(--vg-surface-ink-1); color: var(--vg-text-2); }
 dialog .c-box.c-auto b { color: var(--vg-text-1); }
-dialog .binds .brow.conflict .what { color: var(--vg-status-danger); }
-dialog .binds .opts { align-items: center; margin-bottom: var(--vg-space-2); }
-dialog .c-flag { margin-right: var(--vg-space-1); }
-dialog .c-note { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: var(--vg-space-1) var(--vg-space-3); align-items: center; color: var(--vg-text-1); font-size: var(--vg-text-xs); line-height: var(--vg-leading-xs); }
+dialog .c-ask { display: flex; flex-wrap: wrap; gap: var(--vg-space-2) var(--vg-space-3); align-items: center; } dialog .c-ask p { flex: 1 1 320px; }
+dialog .c-pick { display: grid; gap: var(--vg-space-2); margin: var(--vg-space-3) 0; } dialog .c-pick button { text-align: left; }
+dialog .binds { display: grid; gap: 0; margin: var(--vg-space-2) 0 var(--vg-space-3); border: 1px solid var(--vg-line-default); }
+dialog .brow { display: grid; grid-template-columns: 8px 144px minmax(0, 1fr) 96px 64px 248px; gap: var(--vg-space-1) var(--vg-space-3); align-items: center; min-height: var(--vg-size-control); padding: 2px var(--vg-space-3); border-top: 1px solid var(--vg-line-subtle); }
+dialog .brow:first-child { border-top: 0; }
+dialog .brow .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--vg-text-disabled); }
+dialog .brow .what { font: var(--vg-weight-semibold) var(--vg-text-sm)/var(--vg-leading-sm) var(--vg-font-label); letter-spacing: var(--vg-tracking-wide); color: var(--vg-text-1); }
+dialog .brow .src { min-width: 0; overflow-wrap: anywhere; color: var(--vg-text-2); }
+#ctl-dlg .lead { max-width: none; text-wrap: pretty; }
+dialog .brow .bar { position: relative; height: var(--vg-size-meter-h); background: var(--vg-meter-track); }
+dialog .brow .bar::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--vg-line-control); } dialog .brow .bar.one::after { content: none; }
+dialog .brow .bar i { position: absolute; top: 0; bottom: 0; width: 0; background: var(--vg-accent-default); }
+dialog .brow .live { font: var(--vg-weight-medium) var(--vg-text-xs)/var(--vg-leading-xs) var(--vg-font-data); font-variant-numeric: tabular-nums; text-align: right; color: var(--vg-text-2); white-space: nowrap; }
+dialog .brow .opts { display: flex; gap: var(--vg-space-1); align-items: center; } dialog .brow .opts .tog { margin-left: var(--vg-space-2); font-size: var(--vg-text-xs); }
+dialog .brow.ok .dot, dialog .brow.ok .bar i { background: var(--vg-status-ok); } dialog .brow.ok .live { color: var(--vg-status-ok); }
+dialog .brow.away .live { color: var(--vg-status-warn); } dialog .brow.conflict .dot { background: var(--vg-status-warn); }
+dialog .c-note { grid-column: 3 / -1; display: flex; flex-wrap: wrap; gap: var(--vg-space-2) var(--vg-space-3); align-items: center; padding-bottom: var(--vg-space-1); }
 dialog button:disabled { opacity: .45; cursor: not-allowed; }
+dialog .row > .primary { margin-left: auto; }
 dialog .c-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 dialog h2:focus, dialog .ask:focus { outline: none; }
+@media (max-width: 720px) {
+  .ways { grid-template-columns: minmax(0, 1fr); }
+  dialog .brow { grid-template-columns: 8px minmax(0, 1fr) 64px; padding: var(--vg-space-2) var(--vg-space-3); } dialog .brow .src, dialog .brow .opts, dialog .c-note { grid-column: 2 / -1; } dialog .brow .src { white-space: normal; } dialog .brow .bar { display: none; }
+}
 `;
 function injectCss() {
   if (typeof document === 'undefined' || document.getElementById('controls-css')) return;
@@ -249,7 +380,8 @@ function injectCss() {
 }
 
 /**
- * @param {{ dialog: HTMLDialogElement, body: HTMLElement, status: HTMLElement, onFly?: () => void }} ui
+ * @param {{ dialog: HTMLDialogElement, body: HTMLElement, status: HTMLElement, onReady?: () => void, lessonLabel?: () => string }} ui
+ *   lessonLabel: the text of the button that ends setup; onReady: what it does (the page starts the first lesson).
  */
 export function createControls(ui) {
   injectCss();
@@ -274,7 +406,7 @@ export function createControls(ui) {
 
   // ---------- mouse as a virtual stick (pitch / yaw) ----------
   // With pointer lock, mouse movement moves a virtual stick; it stays where you leave it, like the game's
-  // mouse flight. Click the pilot view to lock the pointer, Esc to release; middle click or C re-centres.
+  // mouse flight. Click the pilot view to lock the pointer, Esc to release; middle click or C re-centers.
   const mouse = { x: 0, y: 0, locked: false };
   const MOUSE_RANGE = 240; // px of movement for full deflection, divided by sensitivity
   function mouseMove(dx, dy) {
@@ -344,7 +476,9 @@ export function createControls(ui) {
 
   // ---------- wizard ----------
   const dlg = ui.dialog, body = ui.body;
-  // wiz: { stage: 'devices' | 'steps', kinds: Set, mode: 'full' | 'rebind' | 'reverse', row, seq: STEPS indices to ask,
+  const setTitle = (t) => { const h = heading(); if (h) h.textContent = t; };
+  // wiz: { stage: 'start' | 'import' | 'devices' | 'steps' | 'check', kinds: Set, from, found: what setup read (check),
+  //        mode: 'full' | 'some' | 'rebind' | 'reverse', row, rows, back: the wiz to return to, seq: STEPS indices to ask,
   //        pos: index into seq, draft, done: Set of step ids, history: [], held: Set, settle, base,
   //        last: what the previous step captured (shown with Undo), buttonsOnly }
   let wiz = null;
@@ -357,7 +491,7 @@ export function createControls(ui) {
 
   function status() {
     const pads = connectedPads(), n = pads.length;
-    const src = { defaults: 'Star Citizen keyboard defaults', wizard: 'your setup', import: 'your Star Citizen bindings' }[map.source] || 'not set up';
+    const src = { defaults: 'Star Citizen defaults', wizard: 'your setup', import: 'your Star Citizen bindings' }[map.source] || 'not set up';
     ui.status.textContent = `Controls: ${src}${map.mouse.enabled ? ' · mouse flies the nose' : ''}${n ? ` · ${n} controller${n > 1 ? 's' : ''} connected` : ''}.`;
   }
 
@@ -375,8 +509,7 @@ export function createControls(ui) {
   }
   function render() {
     if (!wiz) renderSummary();
-    else if (wiz.stage === 'devices') renderDevices();
-    else renderStep();
+    else ({ start: renderStart, import: renderImport, devices: renderDevices, steps: renderStep, check: renderCheck })[wiz.stage]();
     placeFocus();
   }
   // What the player flies with: what they told the wizard last time, plus whatever is plugged in now.
@@ -387,44 +520,100 @@ export function createControls(ui) {
     return k;
   }
 
+  // ---------- the first visit: Start, Set Up, Check Your Controls, First Lesson ----------
+  const FLOW = ['Start', 'Set Up', 'Check Your Controls', 'First Lesson'];
+  const rail = (at) => `<ol class="rail" aria-label="Steps">${FLOW.map((t, i) => `<li${i === at ? ' aria-current="step"' : ''}${i < at ? ' class="past"' : ''}>${t}</li>`).join('')}</ol>`;
+  const go = (stage, extra = {}) => { checks = {}; wiz = { stage, kinds: wiz?.kinds || guessKinds(), ...extra }; render(); };
+  const padLine = () => { const pads = connectedPads(); return pads.length ? `Connected: ${pads.map((d) => esc(prettyName(d.id) + (d.nth ? ` #${d.nth + 1}` : ''))).join(', ')}.` : 'No stick or gamepad seen yet. Press any button on it: browsers only show controllers after you use them.'; };
+
+  function renderStart() {
+    setTitle('Fly the Lessons With Your Own Controls');
+    body.innerHTML = `${rail(0)}
+      <p class="lead">Speedwall Lab teaches why flying faster leaves less room to dodge. You watch each lesson, then fly it yourself, so start with the controls you use in Star Citizen.</p>
+      <div class="ways">
+        <section class="way cut"><p class="eyebrow">Fewest Steps</p><h3>Bindings From Star Citizen</h3>
+          <p>Choose the game's bindings file and your sticks, pedals, mouse and keys come with it.</p>
+          <p class="fine">The file is read inside this page. Nothing is uploaded and your game files are not changed.</p>
+          <button type="button" id="st-import" class="primary big">Use My Star Citizen Bindings</button></section>
+        <section class="way cut"><p class="eyebrow">No File Needed</p><h3>Bindings by Hand</h3>
+          <p>Pick what you fly with, then move or press each control once when asked.</p>
+          <p class="fine">Six flight controls and two buttons. Skip any of them to keep the game's default.</p>
+          <button type="button" id="st-hand" class="primary big">Set Up by Hand</button></section>
+      </div>
+      <div class="row foot"><button type="button" id="st-defaults" class="quiet">Use the Default Keyboard and Mouse</button><button type="button" id="st-later" class="quiet">Look Around First</button></div>`;
+    body.querySelector('#st-import').onclick = () => go('import');
+    body.querySelector('#st-hand').onclick = () => go('devices');
+    body.querySelector('#st-defaults').onclick = () => {
+      const m = scDefaults(); m.mouse = { ...map.mouse, enabled: true }; m.deadzone = map.deadzone; m.kinds = ['keyboard', 'mouse'];
+      map = m; save(); status();
+      go('check', { from: 'start', found: { lines: ['These are Star Citizen\'s default keys, with the mouse on the nose.'], ask: [] } });
+    };
+    body.querySelector('#st-later').onclick = () => dlg.close();
+  }
+
+  function renderImport() {
+    setTitle('Bring In Your Star Citizen Bindings');
+    body.innerHTML = `${rail(1)}
+      <ol class="howto-steps">
+        <li><b>Press a button on each stick and pedal set</b> so the page can see them. Only keyboard and mouse? Go to step 2.<span class="fine" id="wiz-pads">${padLine()}</span></li>
+        <li><b>Copy the path to your bindings file.</b><span class="path"><code id="wiz-path"></code><button id="wiz-copy" type="button" class="c-act">Copy Path</button></span>
+          <span class="fine">Game on another drive? It is the same folder inside your StarCitizen folder, from <code>LIVE</code> on.</span></li>
+        <li><b>Choose the file.</b> Paste the path into the File Name box and press Enter, or drag the file here.
+          <label class="file" id="wiz-drop"><input type="file" id="wiz-file" accept=".xml,text/xml"><span class="btnlike">Choose actionmaps.xml</span><span class="fine">or drop it here</span></label></li>
+      </ol>
+      <p class="c-box" id="wiz-import-msg" role="alert" hidden></p>
+      <p class="fine">The file is read inside this page and never uploaded.</p>
+      <div class="row"><button type="button" id="im-back">Previous Step</button><button type="button" id="im-hand" class="quiet">Set Up by Hand Instead</button></div>`;
+    body.querySelector('#im-back').onclick = () => go('start');
+    body.querySelector('#im-hand').onclick = () => go('devices');
+    const msg = body.querySelector('#wiz-import-msg'), say = (t) => { msg.hidden = !t; msg.textContent = t; };
+    import('./sc-bindings.mjs').then((sc) => {
+      const path = body.querySelector('#wiz-path'); if (!path) return;
+      path.textContent = sc.DEFAULT_ACTIONMAPS_PATH;
+      const copy = body.querySelector('#wiz-copy');
+      copy.onclick = () => Promise.resolve(navigator.clipboard?.writeText(sc.DEFAULT_ACTIONMAPS_PATH))
+        .then(() => { copy.textContent = 'Copied'; }, () => { say('The browser would not copy it. Select the path and press Ctrl+C.'); });
+      const load = (file) => file.text().then((text) => {
+        const r = mapFromActionmaps(sc, sc.parseActionmaps(text), map, connectedPads());
+        if (!r.ok) { say(r.message); return; }
+        map = r.map; save(); status();
+        const lines = [`Read ${r.count} flight binding${r.count === 1 ? '' : 's'} from your file. Anything it doesn't list uses the game's default.`];
+        if (r.skipped.length) lines.push(`Not brought in (key combos, hats and second sliders don't work here): ${r.skipped.slice(0, 6).join(', ')}.`);
+        go('check', { from: 'import', found: { lines, ask: r.onKeys } });
+      }, () => say('The browser could not read that file. Try choosing it again.'));
+      body.querySelector('#wiz-file').onchange = (e) => { const f = e.target.files?.[0]; if (f) load(f); e.target.value = ''; };
+      const drop = body.querySelector('#wiz-drop');
+      drop.ondragover = (e) => { e.preventDefault(); drop.classList.add('over'); };
+      drop.ondragleave = () => drop.classList.remove('over');
+      drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove('over'); const f = e.dataTransfer?.files?.[0]; if (f) load(f); };
+    }).catch(() => say('The import could not load. Reload the page, or set up by hand.'));
+  }
+
   function renderDevices() {
+    setTitle('What Do You Fly With?');
     const kinds = wiz.kinds;
-    const box = (k, label, hint) => `<label class="kind"><input type="checkbox" data-kind="${k}" ${kinds.has(k) ? 'checked' : ''}><span><b>${label}</b>${hint ? `<small>${hint}</small>` : ''}</span></label>`;
-    body.innerHTML = `<p class="lead">What will you fly with? Pick everything you use. Next, you press each control once, the way Star Citizen asks for bindings.</p>
+    const box = (k, label, hint) => `<label class="kind"><input type="checkbox" data-kind="${k}" ${kinds.has(k) ? 'checked' : ''}><span><b>${label}</b><small>${hint}</small></span></label>`;
+    body.innerHTML = `${rail(1)}<p class="lead">Pick everything you use. Next, you move or press each control once.</p>
       <div class="kinds">
-        ${box('keyboard', 'Keyboard', 'e.g. W A S D, Space, Ctrl, Q E, Shift')}
-        ${box('mouse', 'Mouse', 'e.g. moves the nose (pitch and yaw)')}
-        ${box('stick', 'Joystick / HOTAS', 'e.g. sticks and throttles')}
-        ${box('pedals', 'Pedals', '')}
-        ${box('gamepad', 'Gamepad', 'e.g. an Xbox-style controller')}
+        ${box('keyboard', 'Keyboard', 'W A S D, Space, Q E')}
+        ${box('mouse', 'Mouse', 'Points the nose')}
+        ${box('stick', 'Sticks or HOTAS', 'One or two sticks, a throttle')}
+        ${box('pedals', 'Pedals', 'For any job you gave them')}
+        ${box('gamepad', 'Gamepad', 'Xbox-style controller')}
       </div>
-      <p class="keys" id="wiz-kinds-msg" role="status"></p>
-      <p class="keys" id="wiz-pads">${padLine()}</p>
-      <div class="row">
-        <button id="wiz-next" class="primary">Set my controls</button>
-        <button id="wiz-defaults">Use Star Citizen keyboard defaults</button>
-      </div>
-      <details class="import"><summary>Import my Star Citizen bindings file</summary>
-        <p class="keys">In Star Citizen: <em>Options → Keybindings → Control Profiles → Save/export</em>. The game keeps your live bindings in:</p>
-        <p class="path"><code id="wiz-path"></code> <button id="wiz-copy" type="button">Copy path</button></p>
-        <p class="keys">Browsers can't open a folder for you: paste the path into the file picker's address bar, or drag the file onto this box.</p>
-        <label class="file"><input type="file" id="wiz-file" accept=".xml,text/xml"> Choose actionmaps.xml…</label>
-        <p class="keys" id="wiz-import-msg"></p>
-      </details>`;
+      <p class="fine" id="wiz-pads">${padLine()}</p>
+      <p class="fine" id="wiz-kinds-msg" role="status"></p>
+      <div class="row"><button type="button" id="dv-back">Previous Step</button><button id="wiz-next" type="button" class="primary">Start Setup</button></div>`;
     const next = body.querySelector('#wiz-next'), kmsg = body.querySelector('#wiz-kinds-msg');
     // Nothing to press with: nothing to set up.
-    const sync = () => { next.disabled = !kinds.size; kmsg.textContent = kinds.size ? '' : 'Pick the keyboard or at least one device to set your controls.'; };
+    const sync = () => { next.disabled = !kinds.size; kmsg.textContent = kinds.size ? '' : 'Pick the keyboard or at least one device.'; };
     body.querySelectorAll('[data-kind]').forEach((c) => (c.onchange = () => { if (c.checked) kinds.add(c.dataset.kind); else kinds.delete(c.dataset.kind); sync(); }));
     sync();
     next.onclick = () => startSteps();
-    body.querySelector('#wiz-defaults').onclick = () => {
-      map = scDefaults(); map.mouse.enabled = kinds.has('mouse'); map.kinds = KINDS.filter((k) => kinds.has(k));
-      save(); wiz = null; status(); notice = 'Using the Star Citizen keyboard defaults.'; render();
-    };
-    setupImport();
+    body.querySelector('#dv-back').onclick = () => go('start');
   }
-  const padLine = () => { const pads = connectedPads(); return pads.length ? `Connected: ${pads.map((d) => esc(prettyName(d.id))).join(', ')}.` : 'No controller seen yet. Press any button on it: browsers only show controllers after you use them.'; };
 
+  const paintPads = (el) => { const t = padLine(); if (el.innerHTML !== t) el.innerHTML = t; };
   function startSteps() {
     const d = emptyMap();
     d.mouse = { ...map.mouse, enabled: wiz.kinds.has('mouse') };
@@ -433,7 +622,8 @@ export function createControls(ui) {
     begin({ mode: 'full', seq: STEPS.map((_, i) => i), draft: d });
   }
   function begin(o) {
-    wiz = { kinds: wiz?.kinds || guessKinds(), row: null, buttonsOnly: false, ...o, stage: 'steps', pos: 0, done: new Set(), base: snapshotAll(), history: [], held: new Set(), settle: null, last: null };
+    const back = wiz?.stage === 'check' ? { stage: 'check', kinds: wiz.kinds, from: wiz.from, found: wiz.found } : null; // where a rebind returns to
+    wiz = { kinds: wiz?.kinds || guessKinds(), row: null, buttonsOnly: false, back, ...o, stage: 'steps', pos: 0, done: new Set(), base: snapshotAll(), history: [], held: new Set(), settle: null, last: null, watch: createAxisWatch(), doubt: null };
     render();
   }
   /**
@@ -449,31 +639,45 @@ export function createControls(ui) {
   const curStep = () => STEPS[wiz.seq[wiz.pos]];
   const lastLine = (l) => (l.skipped ? `Skipped ${l.label}.` : `✓ ${l.label} → ${l.text}${l.both ? ' (covers both directions)' : ''}`);
   function renderStep() {
-    const st = curStep(), n = wiz.seq.length, last = wiz.last;
+    const st = curStep(), last = wiz.last;
     const pr = stepPrompt(st, wiz.kinds, wiz.buttonsOnly);
-    const where = wiz.mode === 'full' ? `Step ${wiz.pos + 1} of ${n}` : wiz.mode === 'reverse' ? 'Reverse thrust'
-      : `Rebind ${ROW_SHORT[wiz.row]}${n > 1 ? `, step ${wiz.pos + 1} of ${n}` : ''}`;
+    const rows = [...new Set(wiz.seq.map((i) => rowOf(STEPS[i])))]; // counted by control: a stick covers both directions at once
+    const where = wiz.mode === 'reverse' ? 'Reverse' : rows.length > 1 ? `Control ${rows.indexOf(rowOf(st)) + 1} of ${rows.length}` : `Rebind ${ROW_NAMES[wiz.row ?? rows[0]]}`;
+    setTitle(wiz.mode === 'full' ? 'Set Up by Hand' : where);
     // What the previous step captured, with Undo (the same as Back), at the top of the next step.
     const conf = last ? `<div class="c-conf${last.warn ? ' warn' : ''}"><p>${esc(lastLine(last))}${last.warn ? `<span class="c-warnline">⚠ ${esc(last.warn)}</span>` : ''}</p><button type="button" id="wiz-undo" class="c-act">Undo</button></div>` : '';
-    body.innerHTML = `${conf}<p class="keys" role="status">${last ? `<span class="c-sr">${esc(lastLine(last))}${last.warn ? ' ' + esc(last.warn) : ''} </span>` : ''}${esc(where)}: ${esc(st.label)}</p>
-      <p class="ask" tabindex="-1">${esc(st.label)}</p>
-      <p class="keys" id="wiz-how">${esc(pr.text)}${pr.tip ? ' ' + esc(pr.tip) : ''}</p>
-      <p class="c-box" id="wiz-wait" role="status" ${wiz.settle?.release ? '' : 'hidden'}>Let go of ${esc(wiz.settle?.release?.name || 'the control')}: return it to where it started, then move the next control. <button type="button" id="wiz-go" class="c-act">It rests here</button></p>
+    // skipping the first direction of a job skips both, and says which default keys stay
+    const pair = !wiz.done.has(st.pair) && STEPS.findIndex((x) => x.id === st.pair) > STEPS.indexOf(st) ? STEPS.find((x) => x.id === st.pair) : null;
+    const skip = wiz.mode === 'full' && st.kb ? `Skip, Keep ${andList([st.kb, pair?.kb].filter(Boolean))}` : 'Skip';
+    body.innerHTML = `${wiz.mode === 'full' ? rail(1) : ''}${conf}<p class="eyebrow">${esc(where)}</p>
+      <p class="ask" tabindex="-1">${wiz.doubt ? `Which One Is ${esc(st.label)}?` : esc(st.label)}</p>
+      <p class="c-sr" role="status">${last ? `${esc(lastLine(last))} ${last.warn ? esc(last.warn) : ''} ` : ''}${esc(where)}: ${esc(st.label)}</p>
+      ${wiz.doubt ? `<p>Two controls moved about the same distance. Pick the one you meant.</p>
+        <div class="c-pick">${wiz.doubt.map((b, i) => `<button type="button" data-pick="${i}">${esc(describe(b))}</button>`).join('')}</div>` : `<p id="wiz-how">${esc(pr.text)}${pr.tip ? ' ' + esc(pr.tip) : ''}</p>
+      <p class="c-box" id="wiz-wait" role="status" ${wiz.settle?.release ? '' : 'hidden'}>Let go of ${esc(wiz.settle?.release?.name || 'the control')} and let it return to rest. <button type="button" id="wiz-go" class="c-act">It Rests Here</button></p>
       <div class="meter" aria-hidden="true"><i id="wiz-live"></i></div>
-      <p class="keys" id="wiz-pads">${padLine()}</p>
+      <p class="fine" id="wiz-pads">${padLine()}</p>`}
       <div class="row">
-        ${pr.mouse ? `<button id="wiz-mouse" class="primary">Use the mouse</button>` : ''}
-        <button id="wiz-skip">Skip</button><button id="wiz-back" ${wiz.history.length ? '' : 'disabled'}>Back</button><button id="wiz-stop">Cancel</button>
+        <button type="button" id="wiz-back" ${wiz.history.length || wiz.mode === 'full' ? '' : 'disabled'}>Previous Step</button>
+        ${wiz.doubt ? '<button type="button" id="wiz-retry">Try Again</button>' : `<button type="button" id="wiz-skip">${skip}</button>`}
+        <button type="button" id="wiz-stop" class="quiet">Cancel</button>
+        ${pr.mouse && !wiz.doubt ? '<button id="wiz-mouse" type="button" class="primary">Use the Mouse</button>' : ''}
       </div>`;
-    body.querySelector('#wiz-skip').onclick = () => { remember(); wiz.last = { skipped: true, label: st.label }; advance(); };
+    if (wiz.doubt) {
+      keyCapture = null;
+      const doubt = wiz.doubt;
+      body.querySelectorAll('[data-pick]').forEach((b) => (b.onclick = () => { const { release, ...bind } = doubt[+b.dataset.pick]; wiz.doubt = null; wiz.release = release; bindCaptured(bind, true); }));
+      body.querySelector('#wiz-retry').onclick = () => { wiz.doubt = null; wiz.base = null; wiz.settle = { frames: 0, last: null, release: null }; render(); };
+      body.querySelector('#wiz-back').onclick = goBack;
+      body.querySelector('#wiz-stop').onclick = cancel;
+      return;
+    }
+    body.querySelector('#wiz-skip').onclick = () => { remember(); if (pair) wiz.done.add(pair.id); wiz.last = { skipped: true, label: pair ? ROW_NAMES[rowOf(st)] : st.label }; advance(); };
     body.querySelector('#wiz-back').onclick = goBack;
     // a lever that really rests somewhere else (e.g. a throttle left at 100 %): listen from here
     body.querySelector('#wiz-go').onclick = () => { if (wiz.settle) wiz.settle.release = null; body.querySelector('#wiz-wait').hidden = true; };
     if (last) body.querySelector('#wiz-undo').onclick = goBack;
-    body.querySelector('#wiz-stop').onclick = () => {
-      if (wiz.mode !== 'full') pendingFocus = `[data-rebind="${wiz.row}"]`;
-      wiz = null; render();
-    };
+    body.querySelector('#wiz-stop').onclick = cancel;
     if (pr.mouse) body.querySelector('#wiz-mouse').onclick = () => bindCaptured({ t: 'mouse', axis: st.mouse, inv: false }, true);
     keyCapture = (e) => {
       if (e.code === 'Escape' || e.code === 'Tab') return;
@@ -485,10 +689,18 @@ export function createControls(ui) {
       bindCaptured(key(e.code), false);
     };
   }
+  function cancel() {
+    keyCapture = null;
+    if (wiz.mode === 'full') { go('devices'); return; }
+    if (wiz.row) pendingFocus = `[data-rebind="${wiz.row}"]`;
+    wiz = wiz.back; render();
+  }
   const remember = () => wiz.history.push({ pos: wiz.pos, draft: structuredClone(wiz.draft), done: new Set(wiz.done), last: wiz.last });
   // Back (and Undo) undoes the previous step completely: its binding, and any step its axis covered.
   function goBack() {
-    const h = wiz.history.pop(); if (!h) return;
+    if (wiz.doubt) { wiz.doubt = null; wiz.base = null; wiz.settle = { frames: 0, last: null, release: null }; render(); return; }
+    const h = wiz.history.pop();
+    if (!h) { if (wiz.mode === 'full') cancel(); return; }
     Object.assign(wiz, { pos: h.pos, draft: h.draft, done: h.done, last: h.last, settle: { frames: 0, last: null, release: null }, base: null });
     render();
   }
@@ -504,7 +716,7 @@ export function createControls(ui) {
     else if (isAxis) { d.axes[a].axis = b; if (st.pair) wiz.done.add(st.pair); if (b.t === 'mouse') d.mouse.enabled = true; }
     else addOnce(sign > 0 ? d.axes[a].pos : d.axes[a].neg, b);
     wiz.done.add(st.id);
-    wiz.last = { label: st.label, text: describe(b), both: isAxis && !!st.pair, warn: others.length ? `${describe(b)} is also bound to ${andList(others.map((s) => s.name))}.` : '' };
+    wiz.last = { label: isAxis ? ROW_NAMES[a] : st.label, text: describe(b), both: isAxis && !!st.pair, warn: others.length ? `${describe(b)} is also bound to ${andList(others.map((s) => s.name))}.` : '' };
     advance();
   }
   function advance() {
@@ -516,50 +728,49 @@ export function createControls(ui) {
     render();
   }
   function finishWizard() {
-    const d = wiz.draft, row = wiz.row;
+    const d = wiz.draft, row = wiz.row, back = wiz.back, kinds = wiz.kinds;
     keyCapture = null;
     if (wiz.mode === 'full') {
       const def = scDefaults();
-      // anything skipped keeps its Star Citizen keyboard default
-      for (const a of AXES) if (!d.axes[a].axis && !d.axes[a].pos.length && !d.axes[a].neg.length) d.axes[a] = def.axes[a];
-      for (const n of BUTTONS) if (!d.buttons[n].length) d.buttons[n] = def.buttons[n];
-      map = { ...d, source: 'wizard' }; save();
-      notice = 'Saved. Anything you skipped keeps its Star Citizen keyboard default.';
-    } else {
-      // Only this row changes; the rest of the draft was there to spot conflicts.
-      const before = structuredClone(map);
-      let changed = false;
-      if (wiz.mode === 'reverse') {
-        if (d.axes.f.neg.length) { map.axes.f.neg = d.axes.f.neg; changed = true; notice = `Throttle back: ${d.axes.f.neg.map(describe).join(' / ')}.`; }
-      } else if (!rowEmpty(d, row)) {
-        copyRow(d, map, row); changed = true;
-        if (map.axes[row]?.axis?.t === 'mouse') map.mouse.enabled = true;
-        notice = `${ROW_NAMES[row]}: ${rowText(map, row)}.`;
-      }
-      if (changed) { custom(); save(); noticeUndo = before; } else notice = `Nothing captured: ${ROW_NAMES[row]} is unchanged.`;
-      pendingFocus = `[data-rebind="${row}"]`;
+      // anything skipped keeps its Star Citizen default
+      for (const r of ROWS) if (rowEmpty(d, r) && (def.axes[r]?.axis?.t !== 'mouse' || d.mouse.enabled)) copyRow(def, d, r);
+      for (const a of AXES) if (!d.axes[a].axis) for (const side of ['pos', 'neg']) if (!d.axes[a][side].length) d.axes[a][side] = def.axes[a][side];
+      map = { ...d, source: 'wizard' }; save(); status();
+      wiz = { stage: 'check', kinds, from: 'hand', found: { lines: [], ask: [] } };
+      return;
     }
-    wiz = null; status();
+    // Only the rows asked for change; the rest of the draft was there to spot conflicts.
+    const before = structuredClone(map), rows = wiz.rows || [row], set = [];
+    if (wiz.mode === 'reverse') { if (d.axes.f.neg.length) { map.axes.f.neg = d.axes.f.neg; set.push('f'); } }
+    else for (const r of rows) if (!rowEmpty(d, r)) {
+      copyRow(d, map, r); set.push(r); delete checks[r];
+      if (map.axes[r]?.axis?.t === 'mouse') map.mouse.enabled = true;
+    }
+    if (set.length) { custom(); save(); noticeUndo = before; notice = set.length === 1 ? `${ROW_NAMES[set[0]]} is now ${rowText(map, set[0])}.` : `Set ${andList(set.map((r) => ROW_NAMES[r]))}.`; }
+    else notice = `Nothing changed: ${andList(rows.map((r) => ROW_NAMES[r]))} kept ${rows.length > 1 ? 'their bindings' : 'its binding'}.`;
+    if (row) pendingFocus = `[data-rebind="${row}"]`;
+    wiz = back; status();
   }
   // Wait until the axis just bound is back where it started (a held stick must not bind the next step when
-  // it is released), then until no axis has moved for ~15 frames, before taking the new step's baseline.
+  // it is released), then until no axis has moved for STILL_MS, before taking the new step's baseline.
   function settled() {
     const snap = snapshotAll(), st = wiz.settle, r = st.release;
     const wait = body.querySelector('#wiz-wait');
     if (r && snap[r.k] && Math.abs((snap[r.k].axes[r.i] ?? r.start) - r.start) > 0.25) {
-      st.frames = 0; st.last = snap;
+      st.frames = 0; st.last = snap; st.since = performance.now();
       if (wait) wait.hidden = false;
       return false;
     }
     if (r) { st.release = null; if (wait) wait.hidden = true; }
     const moved = !st.last || Object.keys(snap).some((k) => !st.last[k] || snap[k].axes.some((v, i) => Math.abs(v - (st.last[k].axes[i] ?? v)) > 0.02));
-    st.last = snap; st.frames = moved ? 0 : st.frames + 1;
-    if (st.frames < 15) return false;
-    wiz.base = snap; wiz.settle = null; return true;
+    st.last = snap; st.frames = moved ? 0 : st.frames + 1; if (moved) st.since = performance.now();
+    if (st.frames < 3 || performance.now() - st.since < STILL_MS) return false;
+    wiz.base = snap; wiz.settle = null; wiz.watch = createAxisWatch(); return true;
   }
   function tickStep() {
+    if (wiz.doubt) return;
     const st = curStep(), pads = connectedPads();
-    const np = body.querySelector('#wiz-pads'); if (np) np.innerHTML = padLine();
+    const np = body.querySelector('#wiz-pads'); if (np) paintPads(np);
     if (wiz.settle && !settled()) return;
     for (const d of pads) { // a controller that appeared during this step: take its baseline now
       const k = d.pad.index + '|' + d.id;
@@ -571,65 +782,69 @@ export function createControls(ui) {
       if (i >= 0) return bindCaptured({ t: 'btn', id: d.id, key: d.key, nth: d.nth, button: i }, false);
     }
     if (st.target[0] === 'button' || wiz.buttonsOnly) return;
-    let best = null; // the axis that moved furthest since the step began
+    const axes = [], at = new Map();
     for (const d of pads) {
       const a0 = (wiz.base[d.pad.index + '|' + d.id] || {}).axes || [];
       d.pad.axes.forEach((v, i) => {
         if (isHat(v) || isHat(a0[i] ?? 0)) return; // a hat reported as an axis
-        const delta = v - (a0[i] ?? v);
-        if (!best || Math.abs(delta) > Math.abs(best.delta)) best = { d, i, delta, start: a0[i] ?? v };
+        const id = `${d.pad.index}|${i}`;
+        axes.push({ id, value: v, rest: a0[i] ?? v }); at.set(id, { d, i });
       });
     }
-    const live = body.querySelector('#wiz-live'); if (live) live.style.width = (best ? Math.min(1, Math.abs(best.delta) / 0.8) * 100 : 0) + '%';
-    if (best && Math.abs(best.delta) > 0.6) {
-      const inv = Math.sign(best.delta) !== st.target[1];
-      const b = { t: 'axis', id: best.d.id, key: best.d.key, nth: best.d.nth, axis: best.i, inv };
+    const got = wiz.watch.feed(performance.now(), axes);
+    const live = body.querySelector('#wiz-live'); if (live) live.style.width = `${Math.min(1, wiz.watch.travel() / WATCH.ARM) * 100}%`;
+    if (!got) return;
+    const bind = ({ id, delta, rest }) => {
+      const { d, i } = at.get(id), inv = Math.sign(delta) !== st.target[1];
+      const b = { t: 'axis', id: d.id, key: d.key, nth: d.nth, axis: i, inv };
       // a throttle rests at one end of its travel: treat it as 0 → 100 % forward
-      if (st.target[0] === 'f') b.mode = Math.abs(best.start) > 0.9 ? 'throttle' : 'centered';
-      wiz.release = { k: best.d.pad.index + '|' + best.d.id, i: best.i, start: best.start, name: describe(b) };
-      bindCaptured(b, true);
-    }
+      if (st.target[0] === 'f') b.mode = Math.abs(rest) > 0.9 ? 'throttle' : 'centered';
+      return { ...b, release: { k: d.pad.index + '|' + d.id, i, start: rest, name: describe(b) } };
+    };
+    if (got.doubt) { wiz.doubt = got.doubt.map(bind); render(); return; }
+    const { release, ...b } = bind(got.pick);
+    wiz.release = release;
+    bindCaptured(b, true);
   }
 
-  // ---------- summary ----------
+  // ---------- the controls list, shared by Check Your Controls and the Controls window ----------
   // A standard-layout gamepad flies with no setup while nothing is bound to any pad (see read()).
   const autoPad = () => !anyPadBinding(map) && connectedPads().some((d) => d.pad.mapping === 'standard');
-  function renderSummary() {
-    keyCapture = null;
-    const conflicts = findConflicts(map), bad = new Set(conflicts.flatMap((c) => c.rows));
-    const rows = ROWS.map((r) => {
+  // Each row turns "working" once its control has moved clearly from where it was when the list opened.
+  let checks = {};
+  const missingPad = (r, pads) => {
+    const l = BUTTONS.includes(r) ? map.buttons[r] : [map.axes[r].axis, ...map.axes[r].pos, ...map.axes[r].neg];
+    const pad = l.filter((b) => b && (b.t === 'axis' || b.t === 'btn'));
+    return pad.length > 0 && pad.every((b) => !padFor(b, pads));
+  };
+  /** Two identical sticks, at least one of them bound: the browser can't tell left from right, so offer to swap. */
+  function twinKey() {
+    const twin = connectedPads().find((d) => d.nth === 1); if (!twin) return null;
+    return ROWS.some((r) => (BUTTONS.includes(r) ? map.buttons[r] : [map.axes[r].axis, ...map.axes[r].pos, ...map.axes[r].neg]).some((b) => b?.key === twin.key)) ? twin.key : null;
+  }
+  function rowsHtml(conflicts) {
+    const bad = new Set(conflicts.flatMap((c) => c.rows));
+    return ROWS.map((r) => {
       const m = AXES.includes(r) ? map.axes[r] : null, flag = bad.has(r);
       let opts = `<button type="button" class="c-act" data-rebind="${r}" aria-label="Rebind ${esc(ROW_NAMES[r])}">Rebind</button>`
-        + `<button type="button" class="c-act" data-clear="${r}" aria-label="Clear ${esc(ROW_NAMES[r])}"${rowEmpty(map, r) ? ' disabled' : ''}>Clear</button>`;
-      if (m?.axis && m.axis.t !== 'key') opts += `<label class="tog"><input type="checkbox" data-inv="${r}" ${m.axis.inv ? 'checked' : ''}> Invert</label>`;
+        + `<button type="button" class="c-act quiet" data-clear="${r}" aria-label="Clear ${esc(ROW_NAMES[r])}"${rowEmpty(map, r) ? ' disabled' : ''}>Clear</button>`;
+      if (m?.axis && m.axis.t !== 'key') opts += `<label class="tog"><input type="checkbox" data-inv="${r}" ${m.axis.inv ? 'checked' : ''} aria-label="Invert ${esc(ROW_NAMES[r])}"> Invert</label>`;
+      let note = '';
       if (r === 'f' && m.axis?.t === 'axis') {
-        opts += `<label class="tog">Range <select data-mode="f"><option value="centered" ${m.axis.mode !== 'throttle' ? 'selected' : ''}>centred (back ↔ forward)</option><option value="throttle" ${m.axis.mode === 'throttle' ? 'selected' : ''}>throttle (0 → 100 %)</option></select></label>`;
-        // a throttle lever only goes 0 → 100 %: reverse thrust needs a button
-        if (m.axis.mode === 'throttle' && !m.neg.length) opts += `<span class="c-note">No reverse: bind Throttle back to a button for reverse thrust. <button type="button" class="c-act" data-reverse>Bind reverse</button></span>`;
+        note = `<span class="c-note"><label class="tog">Lever Range <select data-mode="f"><option value="centered" ${m.axis.mode !== 'throttle' ? 'selected' : ''}>Back to Forward, Zero in the Middle</option><option value="throttle" ${m.axis.mode === 'throttle' ? 'selected' : ''}>Zero to Full Forward</option></select></label>`
+          // a zero-to-full lever has no reverse: that needs a button
+          + (m.axis.mode === 'throttle' && !m.neg.length ? '<button type="button" class="c-act" data-reverse>Bind Reverse to a Button</button>' : '') + '</span>';
       }
-      const what = `${flag ? '<span class="c-flag" aria-hidden="true">⚠</span>' : ''}${esc(ROW_NAMES[r])}${flag ? '<span class="c-sr"> (conflict)</span>' : ''}`;
-      return `<div class="brow${flag ? ' conflict' : ''}" data-row="${r}"><span class="what">${what}</span><span class="src">${esc(rowText(map, r))}</span><span class="live" id="c-v-${r}">–</span><span class="opts">${opts}</span></div>`;
+      const what = `${esc(ROW_NAMES[r])}${flag ? '<span class="c-sr"> (used twice)</span>' : ''}`;
+      return `<div class="brow${flag ? ' conflict' : ''}" data-row="${r}"><span class="dot" aria-hidden="true"></span><span class="what">${what}</span><span class="src" title="${esc(rowText(map, r))}">${esc(rowText(map, r))}</span>`
+        + `<span class="bar${m ? '' : ' one'}" aria-hidden="true"><i id="c-b-${r}"></i></span><span class="live" id="c-v-${r}">0</span><span class="opts">${opts}</span>${note}</div>`;
     }).join('');
-    const undo = noticeUndo; noticeUndo = null;
-    body.innerHTML = `${notice ? `<p class="notice" role="status">${esc(notice)}${undo ? ' <button type="button" id="c-undo" class="c-act">Undo</button>' : ''}</p>` : ''}
-      ${conflicts.length ? `<div class="c-box c-conflicts" id="c-conflicts">${conflicts.map((c) => `<p>⚠ ${esc(c.text)}.</p>`).join('')}<p class="keys">Rebind or clear one of them.</p></div>` : ''}
-      <div class="c-box c-auto" id="c-auto" ${autoPad() ? '' : 'hidden'}><p><b>Gamepad (automatic):</b> left stick strafes forward/back and left/right, right stick pitches and yaws, bumpers strafe down/up, triggers roll, A boosts, B spacebrakes. Binding any control to a controller turns this off.</p></div>
-      <p class="keys">${firstRun && map.source === 'defaults' ? 'Using the Star Citizen keyboard defaults. ' : ''}Move each control to check it. Saved in this browser. Esc closes this window.</p>
-      <div class="binds">${rows}</div>
-      <div class="set">
-        <span>Deadzone</span><input type="range" id="c-dz" min="0" max="25" value="${Math.round(map.deadzone * 100)}" aria-label="Axis deadzone"><output id="c-dz-v">${Math.round(map.deadzone * 100)}%</output>
-        <span>Mouse</span><label class="tog"><input type="checkbox" id="c-mouse" ${map.mouse.enabled ? 'checked' : ''}> Mouse flies the nose</label><span></span>
-        <span>Mouse speed</span><input type="range" id="c-sens" min="25" max="300" value="${Math.round((map.mouse.sens || 1) * 100)}" aria-label="Mouse sensitivity"><output id="c-sens-v">${Math.round((map.mouse.sens || 1) * 100)}%</output>
-      </div>
-      <p class="keys">Mouse flight: click the cockpit view to capture the mouse, Esc to release it, middle-click or <kbd>C</kbd> to centre the nose.</p>
-      <div class="row">
-        <button id="c-close" class="primary">Done</button>
-        <button id="c-wizard">${map.source === 'defaults' ? 'Set up controls' : 'Set up controls again'}</button>
-        <button id="c-defaults">Star Citizen keyboard defaults</button>
-        <button id="c-fly">Fly full screen</button>
-      </div>`;
-    notice = '';
-    if (undo) body.querySelector('#c-undo').onclick = () => { map = undo; save(); status(); notice = 'Undone.'; render(); };
+  }
+  const conflictHtml = (conflicts) => (conflicts.length ? `<div class="c-box" id="c-conflicts">${conflicts.map((c) => `<p>${esc(c.text)}.</p>`).join('')}<p>Rebind or clear one of them.</p></div>` : '');
+  const noticeHtml = (undo) => (notice ? `<p class="notice" role="status">${esc(notice)}${undo ? ' <button type="button" id="c-undo" class="c-act">Undo</button>' : ''}</p>` : '');
+  const twinHtml = () => (twinKey() ? '<p class="fine">Two identical sticks look the same to a browser. If left and right are mixed up: <button type="button" class="c-act" id="c-swap">Swap My Two Sticks</button></p>' : '');
+  function wireRows(undo) {
+    if (undo) body.querySelector('#c-undo')?.addEventListener('click', () => { map = undo; save(); status(); notice = 'Undone.'; render(); });
     body.querySelectorAll('[data-rebind]').forEach((b) => (b.onclick = () => startRebind(b.dataset.rebind)));
     body.querySelectorAll('[data-clear]').forEach((b) => (b.onclick = () => {
       const r = b.dataset.clear, before = structuredClone(map);
@@ -637,14 +852,65 @@ export function createControls(ui) {
       notice = `Cleared ${ROW_NAMES[r]}.`; noticeUndo = before; pendingFocus = `[data-rebind="${r}"]`; render();
     }));
     body.querySelector('[data-reverse]')?.addEventListener('click', () => startRebind('f', true));
+    body.querySelector('#c-swap')?.addEventListener('click', () => { map = swapTwins(map, twinKey()); save(); notice = 'Swapped your two sticks.'; checks = {}; render(); });
+    body.querySelectorAll('[data-inv]').forEach((c) => (c.onchange = () => { map.axes[c.dataset.inv].axis.inv = c.checked; save(); pendingFocus = `[data-inv="${c.dataset.inv}"]`; render(); }));
+    body.querySelectorAll('[data-mode]').forEach((c) => (c.onchange = () => { map.axes.f.axis.mode = c.value; save(); pendingFocus = '[data-mode="f"]'; render(); }));
+  }
+
+  /** Setup's last step: what was found, live, before the first lesson. */
+  function renderCheck() {
+    keyCapture = null; setTitle('Check Your Controls');
+    const conflicts = findConflicts(map), undo = noticeUndo, f = wiz.found || { lines: [], ask: [] };
+    // jobs still on the keyboard though the pilot flies with a stick: ask only for those
+    const ask = f.ask.filter((r) => map.axes[r].axis?.t !== 'axis' && ![...map.axes[r].pos, ...map.axes[r].neg].some((b) => b.t === 'btn'));
+    noticeUndo = null;
+    const mouseOn = map.mouse.enabled && AXES.some((a) => map.axes[a].axis?.t === 'mouse');
+    body.innerHTML = `${rail(2)}<p class="lead">Move or press each control. Its row turns green when it answers.${mouseOn ? ' The mouse is ready: in the lessons, click the cockpit or Top-Down view to steer with it, and press Esc to free it.' : ''}</p>
+      ${f.lines.map((l) => `<p class="fine">${esc(l)}</p>`).join('')}${noticeHtml(undo)}${conflictHtml(conflicts)}
+      ${ask.length ? `<div class="c-box c-ask"><p><b>Your file has no stick or pedal for ${esc(andList(ask.map((r) => ROW_NAMES[r])))}.</b> ${ask.length > 1 ? 'They stay' : 'It stays'} on the game's default keys${ask.includes('pitch') || ask.includes('yaw') ? ' or mouse' : ''} unless you add ${ask.length > 1 ? 'them' : 'it'}.</p><button type="button" id="ck-ask" class="c-act">${ask.length > 1 ? 'Set Up These' : 'Set Up This One'}</button></div>` : ''}
+      <div class="binds">${rowsHtml(conflicts)}</div>
+      ${twinHtml()}<p class="fine" id="ck-count" role="status"></p>
+      <div class="row"><button type="button" id="ck-back">Previous Step</button><button type="button" id="ck-go" class="primary">${ui.lessonLabel?.() || 'Done'}</button></div>`;
+    notice = '';
+    wireRows(undo);
+    body.querySelector('#ck-ask')?.addEventListener('click', () => {
+      for (const d of connectedPads()) wiz.kinds.add(d.pad.mapping === 'standard' ? 'gamepad' : 'stick');
+      const d = structuredClone(map); for (const r of ask) clearRow(d, r);
+      begin({ mode: 'some', rows: ask, seq: ask.flatMap(rowSteps), draft: d });
+    });
+    body.querySelector('#ck-back').onclick = () => go(wiz.from === 'import' ? 'import' : wiz.from === 'hand' ? 'devices' : 'start');
+    body.querySelector('#ck-go').onclick = () => { dlg.close(); ui.onReady?.(); };
+  }
+
+  function renderSummary() {
+    keyCapture = null; setTitle('Controls');
+    const conflicts = findConflicts(map), undo = noticeUndo; noticeUndo = null;
+    const pc = (v, min, max) => `--fill:${((v - min) / (max - min)) * 100}%`;
+    const dz = Math.round(map.deadzone * 100), sens = Math.round((map.mouse.sens || 1) * 100);
+    body.innerHTML = `${noticeHtml(undo)}${conflictHtml(conflicts)}
+      <div class="c-box c-auto" id="c-auto" ${autoPad() ? '' : 'hidden'}><p><b>Your gamepad already works.</b> Left stick: throttle and strafe. Right stick: pitch and yaw. Bumpers: strafe down and up. Triggers: roll. A: boost. B: spacebrake. Binding any control to a controller turns this off.</p></div>
+      <p class="fine">Move a control to check it. Changes are saved in this browser as you make them.</p>
+      <div class="binds">${rowsHtml(conflicts)}</div>${twinHtml()}
+      <div class="set">
+        <span>Stick Deadzone</span><input type="range" id="c-dz" min="0" max="25" value="${dz}" style="${pc(dz, 0, 25)}" aria-label="Stick deadzone"><output id="c-dz-v">${dz}%</output>
+        <span>Mouse Steering</span><label class="tog"><input type="checkbox" id="c-mouse" ${map.mouse.enabled ? 'checked' : ''}> Mouse Points the Nose</label><span></span>
+        <span>Mouse Speed</span><input type="range" id="c-sens" min="25" max="300" value="${sens}" style="${pc(sens, 25, 300)}" aria-label="Mouse speed"><output id="c-sens-v">${sens}%</output>
+      </div>
+      <p class="fine">Steering with the mouse: click the cockpit or Top-Down view to start, press Esc to stop, middle-click or press <kbd>C</kbd> to center the nose.</p>
+      <div class="row">
+        <button id="c-wizard" type="button">${map.source === 'defaults' ? 'Set Up Controls' : 'Set Up Again'}</button>
+        <button id="c-defaults" type="button" class="quiet">Reset to Star Citizen Defaults</button>
+        <button id="c-close" type="button" class="primary">Done</button>
+      </div>`;
+    notice = '';
+    wireRows(undo);
     body.querySelector('#c-wizard').onclick = () => open(true);
     body.querySelector('#c-defaults').onclick = () => {
       const before = structuredClone(map), mouseOn = map.mouse.enabled, kinds = map.kinds;
       map = scDefaults(); map.mouse.enabled = mouseOn; map.kinds = kinds; save(); status();
-      notice = 'Star Citizen keyboard defaults restored.'; noticeUndo = before; pendingFocus = '#c-defaults'; render();
+      notice = 'Back to the Star Citizen defaults.'; noticeUndo = before; pendingFocus = '#c-defaults'; render();
     };
     body.querySelector('#c-close').onclick = () => dlg.close();
-    body.querySelector('#c-fly').onclick = () => { dlg.close(); ui.onFly?.(); };
     body.querySelector('#c-dz').oninput = (e) => { map.deadzone = +e.target.value / 100; body.querySelector('#c-dz-v').textContent = `${e.target.value}%`; save(); };
     body.querySelector('#c-sens').oninput = (e) => { map.mouse.sens = +e.target.value / 100; body.querySelector('#c-sens-v').textContent = `${e.target.value}%`; save(); };
     body.querySelector('#c-mouse').onchange = (e) => {
@@ -652,87 +918,29 @@ export function createControls(ui) {
       if (map.mouse.enabled) { map.axes.pitch.axis ??= { t: 'mouse', axis: 'y', inv: false }; map.axes.yaw.axis ??= { t: 'mouse', axis: 'x', inv: false }; }
       save(); status(); pendingFocus = '#c-mouse'; render();
     };
-    body.querySelectorAll('[data-inv]').forEach((c) => (c.onchange = () => { map.axes[c.dataset.inv].axis.inv = c.checked; save(); pendingFocus = `[data-inv="${c.dataset.inv}"]`; render(); }));
-    body.querySelectorAll('[data-mode]').forEach((c) => (c.onchange = () => { map.axes.f.axis.mode = c.value; save(); pendingFocus = '[data-mode="f"]'; render(); }));
   }
-  function tickSummary(keys) {
-    const v = read(new Set([...keys, ...dlgKeys]));
-    for (const a of AXES) { const e = body.querySelector('#c-v-' + a); if (e) e.textContent = v[a] == null ? '0' : `${v[a] > 0 ? '+' : ''}${Math.round(v[a] * 100)}`; }
-    for (const n of BUTTONS) { const e = body.querySelector('#c-v-' + n); if (e) e.textContent = v[n] ? 'ON' : 'off'; }
+  function tickRows(keys) {
+    const v = read(new Set([...keys, ...dlgKeys])), pads = connectedPads();
+    let ok = 0;
+    for (const r of ROWS) {
+      const row = body.querySelector(`[data-row="${r}"]`); if (!row) return;
+      const axis = AXES.includes(r), x = axis ? v[r] ?? 0 : v[r] ? 1 : 0, c = (checks[r] ??= { from: x, ok: false });
+      if (Math.abs(x - c.from) >= 0.3) c.ok = true;
+      if (c.ok) ok++;
+      row.classList.toggle('ok', c.ok);
+      const away = missingPad(r, pads); row.classList.toggle('away', away);
+      const t = away ? 'Not Seen' : axis ? `${x > 0 ? '+' : ''}${Math.round(x * 100)}%` : x ? 'On' : 'Off';
+      const e = row.querySelector('.live'); if (e.textContent !== t) e.textContent = t;
+      const bar = row.querySelector('.bar i'); // from the middle for a job with two directions, from the left for a button
+      bar.style.left = `${axis ? 50 + Math.min(0, x) * 50 : 0}%`; bar.style.width = `${Math.abs(x) * (axis ? 50 : 100)}%`;
+    }
+    const n = body.querySelector('#ck-count');
+    if (n) {
+      const lost = ROWS.some((r) => missingPad(r, pads));
+      const t = `${ok} of ${ROWS.length} working.${lost ? ' "Not Seen" means the browser hasn\'t found that device yet: press a button on it.' : ok && ok < ROWS.length ? ' If a row never moves, choose Rebind.' : ''}`;
+      if (n.textContent !== t) n.textContent = t;
+    }
     const auto = body.querySelector('#c-auto'); if (auto) { const on = autoPad(); if (auto.hidden === on) auto.hidden = !on; }
-  }
-
-  // ---------- Star Citizen bindings import ----------
-  function setupImport() {
-    const pathEl = body.querySelector('#wiz-path'), msg = body.querySelector('#wiz-import-msg');
-    import('./sc-bindings.mjs').then((sc) => {
-      pathEl.textContent = sc.DEFAULT_ACTIONMAPS_PATH;
-      body.querySelector('#wiz-copy').onclick = () => navigator.clipboard?.writeText(sc.DEFAULT_ACTIONMAPS_PATH).then(() => { msg.textContent = 'Path copied.'; });
-      const load = (file) => file.text().then((text) => {
-        const res = fromActionmaps(sc, text);
-        msg.textContent = res.message;
-        if (res.ok) { notice = res.message; wiz = null; render(); }
-      });
-      body.querySelector('#wiz-file').onchange = (e) => { const f = e.target.files?.[0]; if (f) load(f); };
-      const box = body.querySelector('details.import');
-      box.ondragover = (e) => { e.preventDefault(); };
-      box.ondrop = (e) => { e.preventDefault(); const f = e.dataTransfer?.files?.[0]; if (f) load(f); };
-    }).catch(() => { msg.textContent = 'Import is not available.'; });
-  }
-  // Convert a parsed Star Citizen bindings file into this app's map.
-  function fromActionmaps(sc, text) {
-    const r = sc.parseActionmaps(text);
-    // Start from the keyboard defaults: the game's file may list only what you changed. Each action the file
-    // binds replaces that action's defaults.
-    const d = scDefaults(); d.deadzone = map.deadzone; d.mouse = { ...map.mouse }; d.kinds = map.kinds;
-    const pads = connectedPads(), skipped = [];
-    const keyOf = (dv, inst) => dv?.vidPid || (dv?.product ? prettyName(dv.product).toLowerCase() : `js${inst}`);
-    const devFor = (e) => {
-      const isJs = (x) => (e.device === 'js' ? x.type === 'joystick' : x.type === 'gamepad' || x.type === 'xboxpad');
-      const dv = r.devices.find((x) => x.instance === e.instance && isJs(x));
-      if (e.device === 'gp') return { key: '*standard*', nth: 0, id: dv?.product || 'Gamepad' };
-      const k = keyOf(dv, e.instance);
-      // identical sticks: the game numbers them; the 2nd one in the file is the 2nd one the browser sees
-      const nth = r.devices.filter((x) => isJs(x) && x.instance < e.instance && keyOf(x, x.instance) === k).length;
-      const live = pads.find((p) => p.key === k && p.nth === nth);
-      return { key: k, nth, id: live?.id || dv?.product || `Joystick ${e.instance}` };
-    };
-    const conv = (e) => {
-      if (e.modifiers?.length) { skipped.push(e.scInput); return null; } // combos like Alt+W aren't supported yet
-      if (e.kind === 'hat' || e.kind === 'wheel') { skipped.push(e.scInput); return null; }
-      if (e.device === 'kb' && e.code) return key(e.code);
-      if (e.device === 'mouse' && e.kind === 'axis' && /^(x|y)$/.test(e.axis || '')) { d.mouse.enabled = true; return { t: 'mouse', axis: e.axis, inv: !!e.invert }; }
-      if ((e.device === 'js' || e.device === 'gp') && e.kind === 'button' && e.button != null) return { t: 'btn', ...devFor(e), button: e.button };
-      if ((e.device === 'js' || e.device === 'gp') && e.kind === 'axis') {
-        const idx = sc.browserAxisIndex(e.axis, e.device === 'gp' ? 'gamepad' : 'joystick');
-        if (idx == null || idx < 0) return null;
-        return { t: 'axis', ...devFor(e), axis: idx, inv: !!e.invert };
-      }
-      return null;
-    };
-    const replaced = new Set(); let count = 0;
-    const list = (target, sign) => (target[0] === 'button' ? d.buttons[target[1]] : sign > 0 ? d.axes[target[0]].pos : d.axes[target[0]].neg);
-    const put = (action, target) => {
-      const entries = Object.hasOwn(r.bindings, action) ? r.bindings[action] : [];
-      for (const e of entries) {
-        const b = conv(e); if (!b) continue;
-        count++;
-        if (b.t === 'axis' || b.t === 'mouse') { if (target[0] !== 'button') d.axes[target[0]].axis = b; continue; }
-        const sign = target[1] * (e.sign || 1), l = list(target, sign), id = `${target[0]}${target[0] === 'button' ? target[1] : sign}`;
-        if (!replaced.has(id)) { l.length = 0; replaced.add(id); }
-        l.push(b);
-      }
-    };
-    put('strafeUp', ['u', 1]); put('strafeDown', ['u', -1]); put('strafeLeft', ['l', -1]); put('strafeRight', ['l', 1]);
-    put('throttleFwd', ['f', 1]); put('throttleBack', ['f', -1]); put('rollLeft', ['roll', -1]); put('rollRight', ['roll', 1]);
-    put('strafeVert', ['u', 1]); put('strafeLat', ['l', 1]); put('strafeLong', ['f', 1]);
-    put('pitch', ['pitch', 1]); put('yaw', ['yaw', 1]); put('roll', ['roll', 1]);
-    put('boost', ['button', 'boost']); put('spacebrake', ['button', 'brake']);
-    if (!count) return { ok: false, message: `No flight bindings found in that file.${r.warnings?.length ? ' ' + r.warnings[0] : ''}` };
-    d.source = 'import';
-    map = d; save(); status();
-    const skip = skipped.length ? ` Not imported (combos and hats aren't supported yet): ${[...new Set(skipped)].slice(0, 6).join(', ')}.` : '';
-    return { ok: true, message: `Imported ${count} bindings from "${r.profileName || 'your profile'}"; everything else keeps the keyboard defaults. Move each control to check it: joystick axes are matched by guess, so fix any that are inverted or swapped.${skip}` };
   }
 
   // ---------- dialog plumbing ----------
@@ -741,13 +949,14 @@ export function createControls(ui) {
     if (!dlg.open) { ticking = false; return; }
     requestAnimationFrame(tick);
     if (wiz && wiz.stage === 'steps') tickStep();
-    else if (!wiz) tickSummary(keysRef);
-    else if (wiz.stage === 'devices') { const np = body.querySelector('#wiz-pads'); if (np) np.innerHTML = padLine(); }
+    else if (!wiz || wiz.stage === 'check') tickRows(keysRef);
+    else { const np = body.querySelector('#wiz-pads'); if (np) paintPads(np); }
   }
-  /** Open the controls panel; `wizard` starts the setup wizard. */
-  function open(wizard = false, keys) {
+  /** Open the Controls window; `setup` opens the Start step instead (first visit, and Set Up Again). */
+  function open(setup = false, keys) {
     if (keys) keysRef = keys;
-    wiz = wizard ? { stage: 'devices', kinds: guessKinds() } : null;
+    checks = {};
+    wiz = setup ? { stage: 'start', kinds: guessKinds() } : null;
     render();
     if (!dlg.open) dlg.showModal();
     placeFocus();
@@ -757,8 +966,8 @@ export function createControls(ui) {
   addEventListener('keyup', (e) => { dlgKeys.delete(e.code); wiz?.held?.delete(e.code); }, true);
   addEventListener('blur', () => { dlgKeys.clear(); wiz?.held?.clear(); });
   dlg.addEventListener('close', () => {
-    wiz = null; keyCapture = null; dlgKeys.clear(); notice = ''; noticeUndo = null;
-    // closing the first-run wizard keeps the defaults, so it doesn't reopen on every visit
+    wiz = null; keyCapture = null; dlgKeys.clear(); checks = {}; notice = ''; noticeUndo = null;
+    // closing the first-run setup keeps the defaults, so it doesn't reopen on every visit
     if (!saved) { save(); status(); }
   });
   /** Short label of the first keyboard key bound to a wizard step (e.g. 'boost', 'rollLeft', 'throttleBack'), or ''. */

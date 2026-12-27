@@ -1,6 +1,6 @@
 # ADR-005: Verseglass design system and self-hosted IBM Plex fonts
 
-- **Status:** accepted (the project owner, 2026-10-27)
+- **Status:** superseded by ADR-006 (2026-12-27); accepted by the project owner, 2026-10-27
 - **Date:** 2026-10-27
 
 ## Context

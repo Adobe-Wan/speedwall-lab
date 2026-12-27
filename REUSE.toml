@@ -65,9 +65,15 @@ precedence = "aggregate"
 SPDX-FileCopyrightText = "lechatfantome (Sketchfab), derived by AdobeWan; provenance unverified"
 SPDX-License-Identifier = "LicenseRef-Derived-Ship-Model"
 
-# IBM Plex Sans and Mono (latin woff2 subsets via Fontsource), SIL Open Font License 1.1 (ADR-005).
+# Barlow, Barlow Semi Condensed and JetBrains Mono (latin woff2 subsets), SIL Open Font License 1.1 (ADR-006).
 [[annotations]]
-path = "site/assets/fonts/**"
+path = ["site/assets/fonts/Barlow*.woff2", "site/assets/fonts/OFL-Barlow.txt"]
 precedence = "aggregate"
-SPDX-FileCopyrightText = "2017-2018 IBM Corp."
+SPDX-FileCopyrightText = "2017 The Barlow Project Authors (https://github.com/jpt/barlow)"
+SPDX-License-Identifier = "OFL-1.1"
+
+[[annotations]]
+path = ["site/assets/fonts/JetBrainsMono.woff2", "site/assets/fonts/OFL-JetBrainsMono.txt"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)"
 SPDX-License-Identifier = "OFL-1.1"
