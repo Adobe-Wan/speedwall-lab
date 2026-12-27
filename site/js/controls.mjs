@@ -508,6 +508,8 @@ export function createControls(ui) {
   function render() {
     if (!wiz) renderSummary();
     else ({ start: renderStart, import: renderImport, devices: renderDevices, steps: renderStep, check: renderCheck })[wiz.stage]();
+    // each row starts from where its control is as the list opens, not at the next frame: a quick first move must count
+    if (!wiz || wiz.stage === 'check') tickRows(keysRef);
     placeFocus();
   }
   // What the player flies with: what they told the wizard last time, plus whatever is plugged in now.
