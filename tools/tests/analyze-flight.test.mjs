@@ -73,7 +73,7 @@ describe("analyze-flight", () => {
   });
   it("drops a boosted run whose boost cuts out, and asks for repeats when walls disagree", () => {
     const { text } = analyze(synth({ boostOutAt: 15 }));
-    expect(text).toMatch(/\| 16 \| boost down .*no: boost dropped/);
+    expect(text).toMatch(/\| 16 \| boost down .*no: boost (dropped|cut)/);
     expect(analyze(synth({ wallJitter: 0.02 })).text).toMatch(/\| boost fwd \| 3 \|.*fly 2 more \|/);
     expect(analyze(synth()).text).not.toContain("Run count does not match");
     expect(analyze(synth(), { plan: "trial" }).text).toContain("Run count does not match");

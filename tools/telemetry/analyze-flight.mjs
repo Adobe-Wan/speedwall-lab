@@ -87,7 +87,10 @@ function at(t, v, time) { // linear interpolation of v at a time
 
 /** Build the time series: seconds, speed, G (in G), smoothed G, acceleration from speed (m/s²), flags. */
 export function series(rows, unitsOverride) {
-  const tcol = rows.every((r) => typeof r.game_ms === "number") ? "game_ms" : "ms";
+  // game_ms restarts when the game reloads (seen in the first real file), so use it only if it never steps back
+  const mono = (c) => rows.every((r, i) => typeof r[c] === "number" && (i === 0 || r[c] >= rows[i - 1][c]));
+  const tcol = mono("game_ms") ? "game_ms" : "ms";
+  const clockResets = rows.filter((r, i) => i > 0 && typeof r.game_ms === "number" && r.game_ms < rows[i - 1].game_ms).length;
   const t0 = rows[0][tcol];
   const t = rows.map((r) => (r[tcol] - t0) / 1000);
   const v = rows.map((r) => r.speed);
@@ -101,7 +104,7 @@ export function series(rows, unitsOverride) {
   const g = gRaw.map((x) => x * scale);
   const gs = g.map((_, i) => median(g.slice(Math.max(0, i - 2), i + 3))); // 5-sample running median
   const bool = (c) => rows.map((r) => (typeof r[c] === "number" ? r[c] : null));
-  return { t, v, g, gs, a, dt, dts, tcol, units, boost: bool("boost"), boostLeft: bool("boost_left"), coupled: bool("coupled"), gsafe: bool("gsafe"), landed: bool("landed"), limiter: bool("limiter"), seq: bool("seq") };
+  return { t, v, g, gs, a, dt, dts, tcol, clockResets, units, boost: bool("boost"), boostLeft: bool("boost_left"), coupled: bool("coupled"), gsafe: bool("gsafe"), landed: bool("landed"), limiter: bool("limiter"), seq: bool("seq") };
 }
 
 /** g column units: ratio of G to speed slope while speed is clearly rising (expected 1/9.81 if G, 1 if m/s²). */
@@ -118,11 +121,11 @@ export function detectUnits(g, a) {
 // ---------- telemetry health ----------
 export function telemetry(s) {
   const gaps = s.dts.filter((d) => d > 3 * s.dt).length;
-  let seqMissing = 0;
-  for (let i = 1; i < s.seq.length; i++) if (s.seq[i] != null && s.seq[i - 1] != null && s.seq[i] - s.seq[i - 1] > 1) seqMissing += s.seq[i] - s.seq[i - 1] - 1;
+  const seqSteps = []; for (let i = 1; i < s.seq.length; i++) if (s.seq[i] != null && s.seq[i - 1] != null) seqSteps.push(s.seq[i] - s.seq[i - 1]);
+  const seqStep = median(seqSteps);
   let stale = 0;
   for (let i = 1; i < s.v.length; i++) if (s.v[i] === s.v[i - 1] && s.g[i] === s.g[i - 1] && s.v[i] > 5) stale++;
-  return { hz: 1 / s.dt, p95: pct(s.dts, 95), maxGap: Math.max(...s.dts), gaps, seqMissing, stale, staleShare: stale / s.v.length, seconds: s.t[s.t.length - 1] };
+  return { hz: 1 / s.dt, p95: pct(s.dts, 95), maxGap: Math.max(...s.dts), gaps, seqStep, seqHz: seqStep / s.dt, stale, staleShare: stale / s.v.length, seconds: s.t[s.t.length - 1] };
 }
 
 /** Lag between G and the speed slope at the start of each push (first 1.5 s), where thrust switches on. Positive = speed lags G. */
@@ -146,7 +149,7 @@ export function lag(s, runs) {
 /** Find test runs: pushes that start from (near) rest, rise at least 50 m/s and end when the speed falls off its peak. */
 export function findRuns(s) {
   const { v } = s, n = v.length, runs = [];
-  let i = 0, ignored = 0;
+  let i = 0; const ignored = [];
   while (i < n - 1) {
     if (v[i] >= 15 || v[i + 1] < v[i]) { i++; continue; }
     // rising from below 15 m/s: walk up to the peak
@@ -157,7 +160,7 @@ export function findRuns(s) {
     // the run starts at the last sample at or below 2 m/s before the rise (else the low point)
     let i0 = start; for (let q = start; q <= ip && v[q] < 15; q++) if (v[q] <= 2) i0 = q;
     const fromStop = v[i0] <= 2;
-    if (!fromStop) { ignored++; i = j; continue; }
+    if (!fromStop) { ignored.push({ i0, ip, iEnd }); i = j; continue; }
     runs.push({ i0, ip, iEnd });
     i = j;
   }
@@ -177,7 +180,7 @@ export function measure(s, r, rows) {
   const tWall = interpT(t, v, 0.99 * plateau, r.i0, r.iEnd);
   const push = ii.filter((i) => t[i] <= tWall);
   const full = pct(push.map((i) => gs[i]), 90);
-  const iStart = push.find((i) => gs[i] > 0.5 || v[i] > 1) ?? r.i0;
+  const iStart = push.find((i) => gs[i] > 0.5) ?? r.i0;
   const tStart = t[iStart];
   const tFull = push.find((i) => gs[i] >= 0.9 * full);
   const rampS = tFull === undefined ? NaN : t[tFull] - tStart;
@@ -194,7 +197,7 @@ export function measure(s, r, rows) {
   const flat = v[r.iEnd] - at(t, v, tEnd - 2);
   // keys and stick (only if the recorder wrote such columns)
   const keyCols = Object.keys(rows[0]).filter((c) => /^key_/.test(c));
-  const stickCols = Object.keys(rows[0]).filter((c) => /^(joy|stick|js)\w*_?(x|y|z|r|u|v|axis)/i.test(c));
+  const stickCols = Object.keys(rows[0]).filter((c) => /^joy\d+_(x|y|z|r|u|v)$/i.test(c));
   let keyDirGuess = null, keys2 = [], stick = 0;
   if (keyCols.length) {
     const held2 = keyCols.map((c) => [c, push.filter((i) => rows[i][c] === 1).length / push.length]);
@@ -211,7 +214,13 @@ export function measure(s, r, rows) {
   const flags = [];
   if (boosted) {
     const late = ii.filter((i) => t[i] > tStart + 0.7 && t[i] < tEnd - 0.6); // the last 0.6 s may be the let-go
-    if (late.some((i) => s.boost[i] === 0)) flags.push(`boost dropped (tank low ${f(Math.min(...ii.map((i) => s.boostLeft[i] ?? 100)))}, or blackout)`);
+    const cut = late.find((i) => s.boost[i] === 0);
+    const tankAtCut = cut === undefined ? NaN : (s.boostLeft[cut] ?? NaN) * (Math.max(...s.boostLeft.filter((x) => x != null)) <= 1 ? 100 : 1);
+    // with key columns: boost switching off while the boost key is still held (and fuel left) is the blackout signature
+    const held2 = rows[0].key_lshift !== undefined ? s.t.findIndex((x, i) => x > tStart + 0.7 && x <= tEnd + 1 && s.boost[i] === 0 && rows[i].key_lshift === 1) : -1;
+    if (held2 >= 0) flags.push(`boost cut at ${f(v[held2])} m/s with the boost key held and the tank at ${f((s.boostLeft[held2] ?? NaN) * (Math.max(...s.boostLeft.filter((x) => x != null)) <= 1 ? 100 : 1))} %: likely blackout`);
+    else if (cut !== undefined && tankAtCut > 30) flags.push(`boost cut at ${f(v[cut])} m/s with the tank at ${f(tankAtCut)} %: likely blackout`);
+    else if (late.some((i) => s.boost[i] === 0)) flags.push(`boost dropped (tank low ${f(Math.min(...ii.map((i) => s.boostLeft[i] ?? 1)) * (Math.max(...s.boostLeft.filter((x) => x != null)) <= 1 ? 100 : 1))} %, or blackout)`);
   }
   if (ii.some((i) => s.coupled[i] === 1)) flags.push("coupled");
   if (ii.some((i) => s.gsafe[i] === 1)) flags.push("G-Safe on");
@@ -290,7 +299,7 @@ export function analyze(text, opt = {}) {
   out.push(`## Speed wall flight summary`);
   out.push(`File ${opt.name ?? "(stdin)"} · ship \`${ships.join(", ") || "unknown"}\` · ${f(tel.seconds / 60, 1)} min · script v1`);
   out.push("", `### Telemetry`);
-  out.push(`- Sample rate ${f(tel.hz, 1)} Hz (clock \`${s.tcol}\`; 95 % of steps ≤ ${f(tel.p95 * 1000)} ms, longest ${f(tel.maxGap * 1000)} ms, ${tel.gaps} gaps > 3 steps, ${tel.seqMissing} missing sequence numbers, ${f(tel.staleShare * 100, 1)} % repeated readings while moving).`);
+  out.push(`- Sample rate ${f(tel.hz, 1)} Hz (clock \`${s.tcol}\`; 95 % of steps ≤ ${f(tel.p95 * 1000)} ms, longest ${f(tel.maxGap * 1000)} ms, ${tel.gaps} gaps > 3 steps, ${f(tel.staleShare * 100, 1)} % repeated readings while moving). Game frames advance ${f(tel.seqStep)} per reading, so the game sends about ${f(tel.seqHz)} frames/s and the recorder keeps one in ${f(tel.seqStep)}.${s.clockResets ? ` The game clock restarted ${s.clockResets}× (game reload), so times use the recorder clock.` : ""}`);
   out.push(`- \`g\` column units: ${s.units}.`);
   const settings = (arr, name) => { const vals = [...new Set(arr.filter((x) => x != null))]; return `${name} ${vals.length ? vals.join("/") : "–"}`; };
   out.push(`- Seen: ${settings(s.coupled, "coupled")}, ${settings(s.gsafe, "gsafe")}, ${settings(s.limiter, "limiter")}, modes ${[...new Set(rows.map((r) => r.mode).filter((x) => x != null))].join("/") || "–"}.`);
@@ -304,13 +313,14 @@ export function analyze(text, opt = {}) {
   const found = findRuns(s);
   let runs = found.map((r) => ({ ...r, ...measure(s, r, rows) }));
   const plan = readPlan(opt.plan).map(parseLabel);
-  const useKeys = runs.length && runs.every((r) => r.keyDir);
+  const useKeys = runs.some((r) => r.keyDir); // the recorder logs W/S/A/D/Space/LCtrl: label from them; runs with none are stick flying
+  if (useKeys) runs = runs.filter((r) => r.keyDir);
   const extra = useKeys ? 0 : Math.max(0, runs.length - plan.length);
   const allFound = runs.length;
   if (extra) runs = runs.slice(0, plan.length); // pushes after the planned list count as the normal flying
   const lg = lag(s, runs);
   out.push(`- Lag: speed follows G by ${f(lg.ms)} ms (best fit, correlation ${f(lg.corr, 2)}; one step is ${f(s.dt * 1000)} ms).`);
-  out.push(`- Found ${allFound} runs from a stop${found.ignored ? `, ignored ${found.ignored} pushes that did not start from a stop` : ""}. Labels from ${useKeys ? "the key columns" : `the plan (${plan.length} runs)`}.`);
+  out.push(`- Found ${allFound} runs from a stop${found.ignored.length ? `, ignored ${found.ignored.length} pushes that did not start from a stop` : ""}. Labels from ${useKeys ? "the key columns" : `the plan (${plan.length} runs)`}.`);
   if (!useKeys && allFound !== plan.length) out.push(`- **Run count does not match the plan (${allFound} found, ${plan.length} planned).** ${extra ? `The last ${extra} count as normal flying. ` : ""}If you flew extra or fewer test runs, labels may be shifted: rerun with a --plan file listing the runs as flown.`);
 
   const drops = new Map((opt.drop ?? "").split(",").filter(Boolean).map((d) => { const [n, why] = d.split("="); return [Number(n), why || "pilot report"]; }));
@@ -318,13 +328,19 @@ export function analyze(text, opt = {}) {
   runs.forEach((r, k) => {
     const p = plan[k] ?? { mode: r.boosted ? "boost" : "scm", dir: r.keyDir ?? "?" };
     r.mode = r.boosted ? "boost" : "scm"; r.dir = useKeys ? r.keyDir : p.dir;
-    if (p.gOnly && !useKeys) { r.gOnly = true; r.flags = r.flags.filter((x) => !/^not held|^still pushing/.test(x)); }
+    if (useKeys && r.mode === "boost" && r.dir === "down" && r.flags.some((x) => /^not held/.test(x))) p.gOnly = true; // a 3 s G-only push
+    if (p.gOnly && (!useKeys || r.dir === "down")) { r.gOnly = true; r.flags = r.flags.filter((x) => !/^not held|^still pushing/.test(x)); }
     if (!useKeys && p.mode !== r.mode) r.flags.push(`plan says ${p.mode}, boost column says ${r.mode}`);
     if (ctl && DIRS.includes(r.dir) && !r.gOnly) { const exp = ctl[r.mode].speed[r.dir]; if (Math.abs(r.plateau - exp) / exp > 0.1) r.flags.push(`wall ${f(r.plateau)} is far from ${exp}: wrong label?`); }
     if (drops.has(k + 1)) r.flags.push(`pilot: ${drops.get(k + 1)}`);
     r.kept = r.flags.length === 0;
     out.push(`| ${k + 1} | ${r.mode} ${r.dir}${r.gOnly ? " (G only)" : ""} | ${f(r.t0)} | ${f(r.plateau)} | ${f(r.full, 2)} | ${f(r.rampS, 2)} | ${f(r.held, 1)} | ${r.kept ? "yes" : "no: " + r.flags.join("; ")}${r.unsteady ? " (push unsteady)" : ""} |`);
   });
+
+  for (const r of found.ignored) {
+    const m = measure(s, r, rows);
+    out.push(`- Ignored: a ${m.boosted ? "boosted" : "SCM"} ${m.keyDir ?? "stick"} push at ${f(m.t0)} s that started at ${f(s.v[r.i0], 1)} m/s (rule: from a stop means 2 m/s or less) and peaked at ${f(s.v[r.ip])} m/s, full G ${f(m.full, 2)}${m.flags.filter((x) => /boost/.test(x)).map((x) => "; " + x).join("")}.`);
+  }
 
   // groups
   const groups = new Map();
