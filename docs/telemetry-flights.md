@@ -1,6 +1,10 @@
 # Speed wall test flights with game telemetry (plan)
 
-Status: **plan, not flown.** Written 2026-12-28 from the Stay On Target handoff. The flight checklist is in
+Status: **flown 2026-12-28** (Gladius, Hornet F7A Mk II, M80, Arrow; results in
+[telemetry-findings-2026-12-28.md](telemetry-findings-2026-12-28.md)). Written the same day from the Stay On Target handoff.
+Changes after flying: the M60 is not available, so Flight 2 was the Hornet F7A Mk II (365 vs 385 m/s), then the M80 and the
+Arrow; runs are labelled from the recorder's key columns, so order no longer matters; readings repeat almost exactly, so most
+directions were flown once. The flight checklist is in
 [telemetry-flight-checklist.md](telemetry-flight-checklist.md); the analysis script is `tools/telemetry/analyze-flight.mjs`.
 
 Every number below is labelled: **measured** (`research/gladius-v1-fixture.json`, vJoy + HUD, game 4.x, October 2026),

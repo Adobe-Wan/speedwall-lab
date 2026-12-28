@@ -1,0 +1,772 @@
+{
+  "$schema": "./ship-limits.v1.schema.json",
+  "name": "speedwall-ship-limits",
+  "version": "1.0.0",
+  "published": "2026-12-28",
+  "license": "Measured and model values: CC BY 4.0 (Speedwall Lab). Values labelled wiki: Star Citizen Wiki API, treated as CC BY-SA 4.0; keep this attribution when copying the file.",
+  "labels": {
+    "measured": "flown and recorded with game telemetry on the owner's PC; only derived numbers leave the PC",
+    "wiki": "Star Citizen Wiki API (game files), build named in game_version",
+    "model": "derived from measured values by a stated rule; check before relying on it"
+  },
+  "scope": [
+    "Straight pushes only: one translation input at 100 %, no rotation. Roll, pitch or yaw while pushing turns the push with the ship, and the wall then depends on the angle between the nose and the velocity, which telemetry does not report.",
+    "full_g is the push at the start of a run. The boosted push fades before the wall; boost_g_falls_at_mps gives the speeds where it falls to 75, 50 and 25 % (side = right strafe).",
+    "Without boost the push stays at 100 % right up to the SCM limit on every ship flown, so G gives no early hint there.",
+    "Boosted side speed was not predictable from one formula: (nose + tail) / 2 fitted the Gladius, Hornet and Arrow but not the M80; 1.75 x SCM fitted the M80 and Gladius but not the Hornet. Measure each ship."
+  ],
+  "ships": [
+    {
+      "id": "AEGS_Gladius",
+      "name": "Gladius",
+      "game_version": {
+        "value": "5.0.0-LIVE.13486822",
+        "label": "wiki",
+        "note": "build of the wiki data; the flights were on LIVE the same week and matched it within 1 m/s"
+      },
+      "flown": "hand-flown on keyboard (0 or 100 % input) from a full stop, decoupled, G-Safe off, Arena Commander Free Flight, 2026-12-28",
+      "runs_kept": 11,
+      "scm_speed_mps": {
+        "value": 226,
+        "label": "measured",
+        "note": "same in all 6 directions flown"
+      },
+      "full_g": {
+        "scm": {
+          "fwd": {
+            "value": 13.78,
+            "label": "measured"
+          },
+          "back": {
+            "value": 4.27,
+            "label": "measured"
+          },
+          "left": {
+            "value": 10.03,
+            "label": "measured"
+          },
+          "right": {
+            "value": 10.03,
+            "label": "measured"
+          },
+          "up": {
+            "value": 10.04,
+            "label": "measured"
+          },
+          "down": {
+            "value": 5.02,
+            "label": "measured"
+          }
+        },
+        "boost": {
+          "fwd": {
+            "value": 21.36,
+            "label": "measured"
+          },
+          "back": {
+            "value": 5.98,
+            "label": "measured"
+          },
+          "left": {
+            "value": 13.04,
+            "label": "measured"
+          },
+          "right": {
+            "value": 13.04,
+            "label": "measured"
+          },
+          "up": {
+            "value": 13.05,
+            "label": "measured"
+          },
+          "down": {
+            "value": 6.78,
+            "label": "measured",
+            "note": "from a push that started at 2.5 m/s (so not a counted run); the October fixture has 6.8"
+          }
+        }
+      },
+      "boost_speed_mps": {
+        "nose": {
+          "value": 520,
+          "label": "measured"
+        },
+        "side": {
+          "value": 394,
+          "label": "measured"
+        },
+        "up": {
+          "value": 394,
+          "label": "measured"
+        },
+        "down": {
+          "value": 391,
+          "label": "measured",
+          "note": "hand measurement, October 2026 (game 4.x), research/gladius-v1-fixture.json; from a stop the pilot blacks out first"
+        },
+        "tail": {
+          "value": 268,
+          "label": "measured"
+        }
+      },
+      "boost_g_falls_at_mps": {
+        "fwd": {
+          "g75": {
+            "value": 381,
+            "label": "measured"
+          },
+          "g50": {
+            "value": 439,
+            "label": "measured"
+          },
+          "g25": {
+            "value": 484,
+            "label": "measured"
+          }
+        },
+        "side": {
+          "g75": {
+            "value": 315,
+            "label": "measured"
+          },
+          "g50": {
+            "value": 347,
+            "label": "measured"
+          },
+          "g25": {
+            "value": 372,
+            "label": "measured"
+          }
+        },
+        "back": {
+          "g75": {
+            "value": 248,
+            "label": "measured"
+          },
+          "g50": {
+            "value": 257,
+            "label": "measured"
+          },
+          "g25": {
+            "value": 263,
+            "label": "measured"
+          }
+        }
+      },
+      "rotation_dps": {
+        "scm": {
+          "pitch": {
+            "value": 68,
+            "label": "measured",
+            "note": "fixture (vJoy, October 2026)"
+          },
+          "yaw": {
+            "value": 52.1,
+            "label": "measured",
+            "note": "fixture"
+          },
+          "roll": {
+            "value": 199.9,
+            "label": "measured",
+            "note": "fixture"
+          }
+        },
+        "boost": {
+          "pitch": {
+            "value": 81.6,
+            "label": "measured",
+            "note": "fixture"
+          },
+          "yaw": {
+            "value": 62.7,
+            "label": "measured",
+            "note": "fixture"
+          },
+          "roll": {
+            "value": 240,
+            "label": "measured",
+            "note": "fixture"
+          }
+        }
+      },
+      "wiki_check": {
+        "scm_speed": 226,
+        "boost_nose": 520,
+        "boost_tail": 268,
+        "boost_multiplier": {
+          "fwd": 1.55,
+          "back": 1.4,
+          "right": 1.3,
+          "left": 1.3,
+          "up": 1.3,
+          "down": 1.35
+        }
+      },
+      "notes": [
+        "Control ship: every value matched the October vJoy fixture within 0.4 % in speed and 1.1 % in G."
+      ]
+    },
+    {
+      "id": "ANVL_Hornet_F7A_Mk2",
+      "name": "F7A Hornet Mk II",
+      "game_version": {
+        "value": "5.0.0-LIVE.13486822",
+        "label": "wiki",
+        "note": "build of the wiki data; the flights were on LIVE the same week and matched it within 1 m/s"
+      },
+      "flown": "hand-flown on keyboard (0 or 100 % input) from a full stop, decoupled, G-Safe off, Arena Commander Free Flight, 2026-12-28",
+      "runs_kept": 6,
+      "scm_speed_mps": {
+        "value": 220,
+        "label": "measured",
+        "note": "forward run; the SCM limit is a sphere (Gladius: same in all six directions)"
+      },
+      "full_g": {
+        "scm": {
+          "fwd": {
+            "value": 11.24,
+            "label": "measured"
+          },
+          "back": {
+            "value": 4.05,
+            "label": "model",
+            "note": "boosted G / wiki boost multiplier 1.4 (checked on the Gladius and the forward axis of every ship flown: exact to 0.1 %)"
+          },
+          "left": {
+            "value": 7.64,
+            "label": "model",
+            "note": "boosted G / wiki boost multiplier 1.35 (checked on the Gladius and the forward axis of every ship flown: exact to 0.1 %)"
+          },
+          "right": {
+            "value": 7.64,
+            "label": "model",
+            "note": "boosted G / wiki boost multiplier 1.35 (checked on the Gladius and the forward axis of every ship flown: exact to 0.1 %)"
+          },
+          "up": {
+            "value": 7.95,
+            "label": "model",
+            "note": "boosted G / wiki boost multiplier 1.35 (checked on the Gladius and the forward axis of every ship flown: exact to 0.1 %)"
+          },
+          "down": {
+            "value": 4.55,
+            "label": "model",
+            "note": "boosted G / wiki boost multiplier 1.35 (checked on the Gladius and the forward axis of every ship flown: exact to 0.1 %)"
+          }
+        },
+        "boost": {
+          "fwd": {
+            "value": 17.42,
+            "label": "measured"
+          },
+          "back": {
+            "value": 5.67,
+            "label": "measured"
+          },
+          "left": {
+            "value": 10.31,
+            "label": "model",
+            "note": "left assumed equal to right: the wiki boost multiplier is the same both ways"
+          },
+          "right": {
+            "value": 10.31,
+            "label": "measured"
+          },
+          "up": {
+            "value": 10.73,
+            "label": "measured"
+          },
+          "down": {
+            "value": 6.14,
+            "label": "measured"
+          }
+        }
+      },
+      "boost_speed_mps": {
+        "nose": {
+          "value": 478,
+          "label": "measured"
+        },
+        "side": {
+          "value": 364,
+          "label": "measured"
+        },
+        "up": {
+          "value": 364,
+          "label": "measured"
+        },
+        "down": {
+          "value": null,
+          "label": null,
+          "note": "not reached: a boosted down push from a stop blacks the pilot out first (G-LOC cuts boost)"
+        },
+        "tail": {
+          "value": 249,
+          "label": "measured"
+        }
+      },
+      "boost_g_falls_at_mps": {
+        "fwd": {
+          "g75": {
+            "value": 356,
+            "label": "measured"
+          },
+          "g50": {
+            "value": 405,
+            "label": "measured"
+          },
+          "g25": {
+            "value": 445,
+            "label": "measured"
+          }
+        },
+        "side": {
+          "g75": {
+            "value": 293,
+            "label": "measured"
+          },
+          "g50": {
+            "value": 325,
+            "label": "measured"
+          },
+          "g25": {
+            "value": 346,
+            "label": "measured"
+          }
+        },
+        "back": {
+          "g75": {
+            "value": 237,
+            "label": "measured"
+          },
+          "g50": {
+            "value": 241,
+            "label": "measured"
+          },
+          "g25": {
+            "value": 245,
+            "label": "measured"
+          }
+        }
+      },
+      "rotation_dps": {
+        "scm": {
+          "pitch": {
+            "value": 50,
+            "label": "wiki"
+          },
+          "yaw": {
+            "value": 40,
+            "label": "wiki"
+          },
+          "roll": {
+            "value": 143,
+            "label": "wiki"
+          }
+        },
+        "boost": {
+          "pitch": {
+            "value": 60,
+            "label": "wiki"
+          },
+          "yaw": {
+            "value": 48,
+            "label": "wiki"
+          },
+          "roll": {
+            "value": 172,
+            "label": "wiki"
+          }
+        }
+      },
+      "wiki_check": {
+        "scm_speed": 220,
+        "boost_nose": 479,
+        "boost_tail": 249,
+        "boost_multiplier": {
+          "fwd": 1.55,
+          "back": 1.4,
+          "right": 1.35,
+          "left": 1.35,
+          "up": 1.35,
+          "down": 1.35
+        }
+      }
+    },
+    {
+      "id": "ORIG_m80",
+      "name": "M80",
+      "game_version": {
+        "value": "5.0.0-LIVE.13486822",
+        "label": "wiki",
+        "note": "build of the wiki data; the flights were on LIVE the same week and matched it within 1 m/s"
+      },
+      "flown": "hand-flown on keyboard (0 or 100 % input) from a full stop, decoupled, G-Safe off, Arena Commander Free Flight, 2026-12-28",
+      "runs_kept": 7,
+      "scm_speed_mps": {
+        "value": 225,
+        "label": "measured",
+        "note": "forward run; the SCM limit is a sphere (Gladius: same in all six directions)"
+      },
+      "full_g": {
+        "scm": {
+          "fwd": {
+            "value": 14.38,
+            "label": "measured"
+          },
+          "back": {
+            "value": 3.54,
+            "label": "model",
+            "note": "boosted G / wiki boost multiplier 1.3 (checked on the Gladius and the forward axis of every ship flown: exact to 0.1 %)"
+          },
+          "left": {
+            "value": 4.56,
+            "label": "model",
+            "note": "boosted G / wiki boost multiplier 1.35 (checked on the Gladius and the forward axis of every ship flown: exact to 0.1 %)"
+          },
+          "right": {
+            "value": 4.56,
+            "label": "model",
+            "note": "boosted G / wiki boost multiplier 1.35 (checked on the Gladius and the forward axis of every ship flown: exact to 0.1 %)"
+          },
+          "up": {
+            "value": 4.55,
+            "label": "model",
+            "note": "boosted G / wiki boost multiplier 1.3 (checked on the Gladius and the forward axis of every ship flown: exact to 0.1 %)"
+          },
+          "down": {
+            "value": 3.29,
+            "label": "model",
+            "note": "boosted G / wiki boost multiplier 1.4 (checked on the Gladius and the forward axis of every ship flown: exact to 0.1 %)"
+          }
+        },
+        "boost": {
+          "fwd": {
+            "value": 23.73,
+            "label": "measured"
+          },
+          "back": {
+            "value": 4.6,
+            "label": "measured"
+          },
+          "left": {
+            "value": 6.16,
+            "label": "model",
+            "note": "left assumed equal to right: the wiki boost multiplier is the same both ways"
+          },
+          "right": {
+            "value": 6.16,
+            "label": "measured"
+          },
+          "up": {
+            "value": 5.92,
+            "label": "measured"
+          },
+          "down": {
+            "value": 4.61,
+            "label": "measured"
+          }
+        }
+      },
+      "boost_speed_mps": {
+        "nose": {
+          "value": 560,
+          "label": "measured"
+        },
+        "side": {
+          "value": 395,
+          "label": "measured"
+        },
+        "up": {
+          "value": 392,
+          "label": "measured"
+        },
+        "down": {
+          "value": null,
+          "label": null,
+          "note": "not reached: a boosted down push from a stop blacks the pilot out first (G-LOC cuts boost)"
+        },
+        "tail": {
+          "value": 250,
+          "label": "measured"
+        }
+      },
+      "boost_g_falls_at_mps": {
+        "fwd": {
+          "g75": {
+            "value": 400,
+            "label": "measured"
+          },
+          "g50": {
+            "value": 465,
+            "label": "measured"
+          },
+          "g25": {
+            "value": 517,
+            "label": "measured"
+          }
+        },
+        "side": {
+          "g75": {
+            "value": 312,
+            "label": "measured"
+          },
+          "g50": {
+            "value": 346,
+            "label": "measured"
+          },
+          "g25": {
+            "value": 373,
+            "label": "measured"
+          }
+        },
+        "back": {
+          "g75": {
+            "value": 239,
+            "label": "measured"
+          },
+          "g50": {
+            "value": 243,
+            "label": "measured"
+          },
+          "g25": {
+            "value": 247,
+            "label": "measured"
+          }
+        }
+      },
+      "rotation_dps": {
+        "scm": {
+          "pitch": {
+            "value": 38,
+            "label": "wiki"
+          },
+          "yaw": {
+            "value": 30,
+            "label": "wiki"
+          },
+          "roll": {
+            "value": 150,
+            "label": "wiki"
+          }
+        },
+        "boost": {
+          "pitch": {
+            "value": 46,
+            "label": "wiki"
+          },
+          "yaw": {
+            "value": 36,
+            "label": "wiki"
+          },
+          "roll": {
+            "value": 180,
+            "label": "wiki"
+          }
+        }
+      },
+      "wiki_check": {
+        "scm_speed": 225,
+        "boost_nose": 560,
+        "boost_tail": 250,
+        "boost_multiplier": {
+          "fwd": 1.65,
+          "back": 1.3,
+          "right": 1.35,
+          "left": 1.35,
+          "up": 1.3,
+          "down": 1.4
+        }
+      }
+    },
+    {
+      "id": "ANVL_Arrow",
+      "name": "Arrow",
+      "game_version": {
+        "value": "5.0.0-LIVE.13486822",
+        "label": "wiki",
+        "note": "build of the wiki data; the flights were on LIVE the same week and matched it within 1 m/s"
+      },
+      "flown": "hand-flown on keyboard (0 or 100 % input) from a full stop, decoupled, G-Safe off, Arena Commander Free Flight, 2026-12-28",
+      "runs_kept": 5,
+      "scm_speed_mps": {
+        "value": 229,
+        "label": "measured",
+        "note": "forward run; the SCM limit is a sphere (Gladius: same in all six directions)"
+      },
+      "full_g": {
+        "scm": {
+          "fwd": {
+            "value": 12.95,
+            "label": "measured"
+          },
+          "back": {
+            "value": 4.31,
+            "label": "model",
+            "note": "boosted G / wiki boost multiplier 1.4 (checked on the Gladius and the forward axis of every ship flown: exact to 0.1 %)"
+          },
+          "left": {
+            "value": 10.32,
+            "label": "model",
+            "note": "boosted G / wiki boost multiplier 1.3 (checked on the Gladius and the forward axis of every ship flown: exact to 0.1 %)"
+          },
+          "right": {
+            "value": 10.32,
+            "label": "model",
+            "note": "boosted G / wiki boost multiplier 1.3 (checked on the Gladius and the forward axis of every ship flown: exact to 0.1 %)"
+          },
+          "up": {
+            "value": 10.31,
+            "label": "model",
+            "note": "boosted G / wiki boost multiplier 1.3 (checked on the Gladius and the forward axis of every ship flown: exact to 0.1 %)"
+          },
+          "down": {
+            "value": 5.04,
+            "label": "model",
+            "note": "boosted G / wiki boost multiplier 1.35 (checked on the Gladius and the forward axis of every ship flown: exact to 0.1 %)"
+          }
+        },
+        "boost": {
+          "fwd": {
+            "value": 20.07,
+            "label": "measured"
+          },
+          "back": {
+            "value": 6.04,
+            "label": "measured"
+          },
+          "left": {
+            "value": 13.41,
+            "label": "model",
+            "note": "left assumed equal to right: the wiki boost multiplier is the same both ways"
+          },
+          "right": {
+            "value": 13.41,
+            "label": "measured"
+          },
+          "up": {
+            "value": 13.4,
+            "label": "measured"
+          },
+          "down": {
+            "value": 6.8,
+            "label": "measured",
+            "note": "from a push that blacked out at 275 m/s; G before the blackout"
+          }
+        }
+      },
+      "boost_speed_mps": {
+        "nose": {
+          "value": 514,
+          "label": "measured"
+        },
+        "side": {
+          "value": 390,
+          "label": "measured"
+        },
+        "up": {
+          "value": 390,
+          "label": "measured"
+        },
+        "down": {
+          "value": null,
+          "label": null,
+          "note": "not reached: a boosted down push from a stop blacks the pilot out first (G-LOC cuts boost)"
+        },
+        "tail": {
+          "value": 265,
+          "label": "measured"
+        }
+      },
+      "boost_g_falls_at_mps": {
+        "fwd": {
+          "g75": {
+            "value": 378,
+            "label": "measured"
+          },
+          "g50": {
+            "value": 433,
+            "label": "measured"
+          },
+          "g25": {
+            "value": 478,
+            "label": "measured"
+          }
+        },
+        "side": {
+          "g75": {
+            "value": 314,
+            "label": "measured"
+          },
+          "g50": {
+            "value": 347,
+            "label": "measured"
+          },
+          "g25": {
+            "value": 370,
+            "label": "measured"
+          }
+        },
+        "back": {
+          "g75": {
+            "value": 248,
+            "label": "measured"
+          },
+          "g50": {
+            "value": 255,
+            "label": "measured"
+          },
+          "g25": {
+            "value": 261,
+            "label": "measured"
+          }
+        }
+      },
+      "rotation_dps": {
+        "scm": {
+          "pitch": {
+            "value": 75,
+            "label": "wiki"
+          },
+          "yaw": {
+            "value": 57,
+            "label": "wiki"
+          },
+          "roll": {
+            "value": 205,
+            "label": "wiki"
+          }
+        },
+        "boost": {
+          "pitch": {
+            "value": 90,
+            "label": "wiki"
+          },
+          "yaw": {
+            "value": 68,
+            "label": "wiki"
+          },
+          "roll": {
+            "value": 246,
+            "label": "wiki"
+          }
+        }
+      },
+      "wiki_check": {
+        "scm_speed": 229,
+        "boost_nose": 515,
+        "boost_tail": 265,
+        "boost_multiplier": {
+          "fwd": 1.55,
+          "back": 1.4,
+          "right": 1.3,
+          "left": 1.3,
+          "up": 1.3,
+          "down": 1.35
+        }
+      },
+      "notes": [
+        "A boosted right strafe blacked out at the wall (13.4 G); the wall speed had already been reached."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Adobe-Wan/speedwall-lab/data/ship-limits/ship-limits.v1.schema.json",
+  "title": "Speedwall Lab ship limits, version 1",
+  "type": "object",
+  "required": ["name", "version", "published", "license", "labels", "scope", "ships"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "name": { "const": "speedwall-ship-limits" },
+    "version": { "type": "string", "pattern": "^1\\.\\d+\\.\\d+$" },
+    "published": { "type": "string", "format": "date" },
+    "license": { "type": "string" },
+    "labels": { "type": "object", "required": ["measured", "wiki", "model"], "additionalProperties": { "type": "string" } },
+    "scope": { "type": "array", "items": { "type": "string" } },
+    "ships": { "type": "array", "items": { "$ref": "#/$defs/ship" } }
+  },
+  "$defs": {
+    "value": {
+      "type": "object",
+      "required": ["value", "label"],
+      "properties": {
+        "value": { "type": ["number", "string", "null"] },
+        "label": { "enum": ["measured", "wiki", "model", null] },
+        "note": { "type": "string" }
+      },
+      "additionalProperties": false,
+      "description": "A value and where it came from. value and label are null together when the value is unknown."
+    },
+    "dirs": {
+      "type": "object",
+      "required": ["fwd", "back", "left", "right", "up", "down"],
+      "additionalProperties": { "$ref": "#/$defs/value" },
+      "description": "fwd and back are throttle; left, right, up and down are strafes."
+    },
+    "fall": {
+      "type": ["object", "null"],
+      "required": ["g75", "g50", "g25"],
+      "properties": { "g75": { "$ref": "#/$defs/value" }, "g50": { "$ref": "#/$defs/value" }, "g25": { "$ref": "#/$defs/value" } }
+    },
+    "rotation": {
+      "type": "object",
+      "required": ["pitch", "yaw", "roll"],
+      "properties": { "pitch": { "$ref": "#/$defs/value" }, "yaw": { "$ref": "#/$defs/value" }, "roll": { "$ref": "#/$defs/value" } }
+    },
+    "ship": {
+      "type": "object",
+      "required": ["id", "name", "game_version", "scm_speed_mps", "full_g", "boost_speed_mps", "boost_g_falls_at_mps", "rotation_dps"],
+      "properties": {
+        "id": { "type": "string", "description": "Ship ID exactly as game telemetry reports it (class name)." },
+        "name": { "type": "string" },
+        "game_version": { "$ref": "#/$defs/value" },
+        "flown": { "type": "string" },
+        "runs_kept": { "type": "integer" },
+        "scm_speed_mps": { "$ref": "#/$defs/value" },
+        "full_g": {
+          "type": "object",
+          "required": ["scm", "boost"],
+          "properties": { "scm": { "$ref": "#/$defs/dirs" }, "boost": { "$ref": "#/$defs/dirs" } }
+        },
+        "boost_speed_mps": {
+          "type": "object",
+          "required": ["nose", "side", "up", "down", "tail"],
+          "additionalProperties": { "$ref": "#/$defs/value" }
+        },
+        "boost_g_falls_at_mps": {
+          "type": "object",
+          "required": ["fwd", "side", "back"],
+          "properties": { "fwd": { "$ref": "#/$defs/fall" }, "side": { "$ref": "#/$defs/fall" }, "back": { "$ref": "#/$defs/fall" } }
+        },
+        "rotation_dps": {
+          "type": "object",
+          "required": ["scm", "boost"],
+          "properties": { "scm": { "$ref": "#/$defs/rotation" }, "boost": { "$ref": "#/$defs/rotation" } }
+        },
+        "wiki_check": { "type": "object" },
+        "notes": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

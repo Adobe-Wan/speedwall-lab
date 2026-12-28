@@ -365,5 +365,5 @@ There's no public spviewer repository or license, and the framework is unknown. 
 - Build from this file. Stop after each phase and summarize what's verified vs assumed.
 - Never invent a stat. Anything missing from the fixture is out of scope or marked `assumed`.
 - Write physics tests before physics code. Keep the physics model swappable.
-- No CIG assets, except the derived ship models in `site/assets/ships/` (§10, ADR-004). No third-party data in the repo. No new runtime dependencies without an ADR and a license check.
+- No CIG assets, except the derived ship models in `site/assets/ships/` (§10, ADR-004). No third-party data in the repo, except Star Citizen Wiki values labelled `wiki` (approved 2026-12-28, see NOTICE.md). No new runtime dependencies without an ADR and a license check.
 - Respect the budgets. A PR that breaks `size-limit` or Lighthouse CI doesn't merge.

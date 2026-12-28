@@ -1,0 +1,134 @@
+{
+  "ship": "ORIG_m80",
+  "script": "analyze-flight v1",
+  "units": "G",
+  "hz": 19.607843137254157,
+  "lag_ms": 0,
+  "values": {
+    "boost fwd": {
+      "n": 1,
+      "wall_mps": 559.7458799999999,
+      "wall_spread": 0,
+      "full_g": 23.734034,
+      "g_spread": 0,
+      "ramp_s": 0.41499999999999915,
+      "g75_mps": 400.36557,
+      "g50_mps": 465.4369,
+      "g25_mps": 516.6343,
+      "label": "measured"
+    },
+    "boost back": {
+      "n": 1,
+      "wall_mps": 250.0104,
+      "wall_spread": 0,
+      "full_g": 4.604493,
+      "g_spread": 0,
+      "ramp_s": 0.10800000000000409,
+      "g75_mps": 239.36961,
+      "g50_mps": 243.39659,
+      "g25_mps": 247.1749,
+      "label": "measured"
+    },
+    "boost right": {
+      "n": 2,
+      "wall_mps": 394.849425,
+      "wall_spread": 0.002773892858018035,
+      "full_g": 6.162385,
+      "g_spread": 0,
+      "ramp_s": 0.15500000000000114,
+      "g75_mps": 311.7968,
+      "g50_mps": 346.43486,
+      "g25_mps": 373.386565,
+      "label": "measured"
+    },
+    "boost up": {
+      "n": 1,
+      "wall_mps": 391.88577,
+      "wall_spread": 0,
+      "full_g": 5.922548,
+      "g_spread": 0,
+      "ramp_s": 0.1559999999999917,
+      "g75_mps": 310.3032,
+      "g50_mps": 343.75372,
+      "g25_mps": 370.71878,
+      "label": "measured"
+    },
+    "boost down g": {
+      "n": 1,
+      "full_g": 4.609541,
+      "g_spread": 0,
+      "ramp_s": 0.1560000000000059,
+      "label": "measured"
+    },
+    "scm fwd": {
+      "n": 1,
+      "wall_mps": 224.99998,
+      "wall_spread": 0,
+      "full_g": 14.384266,
+      "g_spread": 0,
+      "ramp_s": 0.1570000000000107,
+      "g75_mps": 224.99998,
+      "g50_mps": 224.99998,
+      "g25_mps": 224.99998,
+      "label": "measured"
+    }
+  },
+  "runs": [
+    {
+      "label": "boost fwd",
+      "wall_mps": 559.7458799999999,
+      "full_g": 23.734034,
+      "ramp_s": 0.41499999999999915,
+      "kept": true,
+      "flags": []
+    },
+    {
+      "label": "boost back",
+      "wall_mps": 250.0104,
+      "full_g": 4.604493,
+      "ramp_s": 0.10800000000000409,
+      "kept": true,
+      "flags": []
+    },
+    {
+      "label": "boost right",
+      "wall_mps": 395.39706,
+      "full_g": 6.162385,
+      "ramp_s": 0.15099999999999625,
+      "kept": true,
+      "flags": []
+    },
+    {
+      "label": "boost up",
+      "wall_mps": 391.88577,
+      "full_g": 5.922548,
+      "ramp_s": 0.1559999999999917,
+      "kept": true,
+      "flags": []
+    },
+    {
+      "label": "boost right",
+      "wall_mps": 394.30179,
+      "full_g": 6.162385,
+      "ramp_s": 0.15900000000000603,
+      "kept": true,
+      "flags": []
+    },
+    {
+      "label": "boost down",
+      "wall_mps": 359.54056,
+      "full_g": 4.609541,
+      "ramp_s": 0.1560000000000059,
+      "kept": true,
+      "flags": []
+    },
+    {
+      "label": "scm fwd",
+      "wall_mps": 224.99998,
+      "full_g": 14.384266,
+      "ramp_s": 0.1570000000000107,
+      "kept": true,
+      "flags": []
+    }
+  ]
+}

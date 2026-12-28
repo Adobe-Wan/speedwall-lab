@@ -1,0 +1,136 @@
+{
+  "ship": "ANVL_Hornet_F7A_Mk2",
+  "script": "analyze-flight v1",
+  "units": "G",
+  "hz": 18.867924528302858,
+  "lag_ms": 0,
+  "values": {
+    "boost fwd": {
+      "n": 1,
+      "wall_mps": 478.18967,
+      "wall_spread": 0,
+      "full_g": 17.41782,
+      "g_spread": 0,
+      "ramp_s": 0.46300000000000097,
+      "g75_mps": 356.27173,
+      "g50_mps": 404.66315,
+      "g25_mps": 445.43475,
+      "label": "measured"
+    },
+    "boost back": {
+      "n": 1,
+      "wall_mps": 248.99876,
+      "wall_spread": 0,
+      "full_g": 5.6653447,
+      "g_spread": 0,
+      "ramp_s": 0.36299999999999955,
+      "g75_mps": 236.54541,
+      "g50_mps": 241.41731,
+      "g25_mps": 245.35034,
+      "label": "measured"
+    },
+    "boost right": {
+      "n": 1,
+      "wall_mps": 363.98862,
+      "wall_spread": 0,
+      "full_g": 10.305268,
+      "g_spread": 0,
+      "ramp_s": 0.3089999999999975,
+      "g75_mps": 293.4533,
+      "g50_mps": 324.97946,
+      "g25_mps": 346.24292,
+      "label": "measured"
+    },
+    "boost up": {
+      "n": 1,
+      "wall_mps": 363.90356,
+      "wall_spread": 0,
+      "full_g": 10.726195,
+      "g_spread": 0,
+      "ramp_s": 0.3640000000000043,
+      "g75_mps": 295.61356,
+      "g50_mps": 324.75143,
+      "g25_mps": 345.52835,
+      "label": "measured"
+    },
+    "boost down g": {
+      "n": 1,
+      "full_g": 6.140359,
+      "g_spread": 0,
+      "ramp_s": 0.15799999999998704,
+      "label": "measured"
+    },
+    "scm fwd": {
+      "n": 1,
+      "wall_mps": 219.99998,
+      "wall_spread": 0,
+      "full_g": 11.237307,
+      "g_spread": 0,
+      "ramp_s": 0.15899999999999181,
+      "g75_mps": 219.99998,
+      "g50_mps": 219.99998,
+      "g25_mps": 219.99998,
+      "label": "measured"
+    }
+  },
+  "runs": [
+    {
+      "label": "boost fwd",
+      "wall_mps": 478.18967,
+      "full_g": 17.41782,
+      "ramp_s": 0.46300000000000097,
+      "kept": true,
+      "flags": []
+    },
+    {
+      "label": "boost back",
+      "wall_mps": 248.99876,
+      "full_g": 5.6653447,
+      "ramp_s": 0.36299999999999955,
+      "kept": true,
+      "flags": []
+    },
+    {
+      "label": "boost right",
+      "wall_mps": 362.25107,
+      "full_g": 10.305268,
+      "ramp_s": 0.36099999999999,
+      "kept": false,
+      "flags": [
+        "not held 2 s at the wall (1.6 s)"
+      ]
+    },
+    {
+      "label": "boost up",
+      "wall_mps": 363.90356,
+      "full_g": 10.726195,
+      "ramp_s": 0.3640000000000043,
+      "kept": true,
+      "flags": []
+    },
+    {
+      "label": "boost right",
+      "wall_mps": 363.98862,
+      "full_g": 10.305268,
+      "ramp_s": 0.3089999999999975,
+      "kept": true,
+      "flags": []
+    },
+    {
+      "label": "boost down",
+      "wall_mps": 219.40154,
+      "full_g": 6.140359,
+      "ramp_s": 0.15799999999998704,
+      "kept": true,
+      "flags": []
+    },
+    {
+      "label": "scm fwd",
+      "wall_mps": 219.99998,
+      "full_g": 11.237307,
+      "ramp_s": 0.15899999999999181,
+      "kept": true,
+      "flags": []
+    }
+  ]
+}

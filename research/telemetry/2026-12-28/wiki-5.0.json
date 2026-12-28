@@ -1,0 +1,107 @@
+{
+  "source": "Star Citizen Wiki API v2 (https://api.star-citizen.wiki/api/v2/vehicles/<slug>), FlightController port",
+  "fetched": "2026-12-28",
+  "license_note": "The API states no licence for its data; it powers starcitizen.tools (text CC BY-SA 4.0). Treated as CC BY-SA 4.0, see NOTICE.md.",
+  "ships": {
+    "AEGS_Gladius": {
+      "slug": "aegs-gladius",
+      "name": "Gladius",
+      "class_name": "AEGS_Gladius",
+      "version": "5.0.0-LIVE.13486822",
+      "scm_speed": 226,
+      "boost_speed_forward": 520,
+      "boost_speed_backward": 268,
+      "rotation": {
+        "pitch": 68,
+        "yaw": 52,
+        "roll": 200,
+        "pitch_boosted": 82,
+        "yaw_boosted": 62,
+        "roll_boosted": 240
+      },
+      "boost_multiplier": {
+        "fwd": 1.55,
+        "back": 1.4,
+        "right": 1.3,
+        "left": 1.3,
+        "up": 1.3,
+        "down": 1.35
+      }
+    },
+    "ANVL_Hornet_F7A_Mk2": {
+      "slug": "anvl-hornet-f7a-mk2",
+      "name": "F7A Hornet Mk II",
+      "class_name": "ANVL_Hornet_F7A_Mk2",
+      "version": "5.0.0-LIVE.13486822",
+      "scm_speed": 220,
+      "boost_speed_forward": 479,
+      "boost_speed_backward": 249,
+      "rotation": {
+        "pitch": 50,
+        "yaw": 40,
+        "roll": 143,
+        "pitch_boosted": 60,
+        "yaw_boosted": 48,
+        "roll_boosted": 172
+      },
+      "boost_multiplier": {
+        "fwd": 1.55,
+        "back": 1.4,
+        "right": 1.35,
+        "left": 1.35,
+        "up": 1.35,
+        "down": 1.35
+      }
+    },
+    "ORIG_m80": {
+      "slug": "orig-m80",
+      "name": "M80",
+      "class_name": "ORIG_m80",
+      "version": "5.0.0-LIVE.13486822",
+      "scm_speed": 225,
+      "boost_speed_forward": 560,
+      "boost_speed_backward": 250,
+      "rotation": {
+        "pitch": 38,
+        "yaw": 30,
+        "roll": 150,
+        "pitch_boosted": 46,
+        "yaw_boosted": 36,
+        "roll_boosted": 180
+      },
+      "boost_multiplier": {
+        "fwd": 1.65,
+        "back": 1.3,
+        "right": 1.35,
+        "left": 1.35,
+        "up": 1.3,
+        "down": 1.4
+      }
+    },
+    "ANVL_Arrow": {
+      "slug": "anvl-arrow",
+      "name": "Arrow",
+      "class_name": "ANVL_Arrow",
+      "version": "5.0.0-LIVE.13486822",
+      "scm_speed": 229,
+      "boost_speed_forward": 515,
+      "boost_speed_backward": 265,
+      "rotation": {
+        "pitch": 75,
+        "yaw": 57,
+        "roll": 205,
+        "pitch_boosted": 90,
+        "yaw_boosted": 68,
+        "roll_boosted": 246
+      },
+      "boost_multiplier": {
+        "fwd": 1.55,
+        "back": 1.4,
+        "right": 1.3,
+        "left": 1.3,
+        "up": 1.3,
+        "down": 1.35
+      }
+    }
+  }
+}
