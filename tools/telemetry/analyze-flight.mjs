@@ -219,6 +219,7 @@ export function measure(s, r, rows) {
     // with key columns: boost switching off while the boost key is still held (and fuel left) is the blackout signature
     const held2 = rows[0].key_lshift !== undefined ? s.t.findIndex((x, i) => x > tStart + 0.7 && x <= tEnd + 1 && s.boost[i] === 0 && rows[i].key_lshift === 1) : -1;
     if (held2 >= 0) flags.push(`boost cut at ${f(v[held2])} m/s with the boost key held and the tank at ${f((s.boostLeft[held2] ?? NaN) * (Math.max(...s.boostLeft.filter((x) => x != null)) <= 1 ? 100 : 1))} %: likely blackout`);
+    else if (rows[0].key_lshift !== undefined) { /* keys known: boost off with the key released is a planned let-go */ }
     else if (cut !== undefined && tankAtCut > 30) flags.push(`boost cut at ${f(v[cut])} m/s with the tank at ${f(tankAtCut)} %: likely blackout`);
     else if (late.some((i) => s.boost[i] === 0)) flags.push(`boost dropped (tank low ${f(Math.min(...ii.map((i) => s.boostLeft[i] ?? 1)) * (Math.max(...s.boostLeft.filter((x) => x != null)) <= 1 ? 100 : 1))} %, or blackout)`);
   }
@@ -231,7 +232,9 @@ export function measure(s, r, rows) {
   if (stick > 0.05) flags.push(`stick moved ${f(stick * 100)} %`);
   const steady = push.filter((i) => v[i] > 0.1 * plateau && v[i] < 0.6 * plateau).map((i) => gs[i]);
   const unsteady = steady.length > 5 && pct(steady, 90) / pct(steady, 10) > 1.15;
-  return { t0: tStart, plateau, full, rampS, drop, lead, held, boosted, keyDir: keyDirGuess, flags, unsteady, tWall, i0: r.i0, iEnd: r.iEnd };
+  // a boosted push whose boost was let go before the end (planned 3 s G-only push): its plateau is not a boosted wall
+  const letGoEarly = boosted && tail.filter((i) => s.boost[i] === 0).length > tail.length / 2;
+  return { letGoEarly, t0: tStart, plateau, full, rampS, drop, lead, held, boosted, keyDir: keyDirGuess, flags, unsteady, tWall, i0: r.i0, iEnd: r.iEnd };
 }
 
 /** Read a plan: a name from PLANS or a file with one "boost fwd" style label per line. */
@@ -329,7 +332,8 @@ export function analyze(text, opt = {}) {
     const p = plan[k] ?? { mode: r.boosted ? "boost" : "scm", dir: r.keyDir ?? "?" };
     r.mode = r.boosted ? "boost" : "scm"; r.dir = useKeys ? r.keyDir : p.dir;
     if (useKeys && r.mode === "boost" && r.dir === "down" && r.flags.some((x) => /^not held/.test(x))) p.gOnly = true; // a 3 s G-only push
-    if (p.gOnly && (!useKeys || r.dir === "down")) { r.gOnly = true; r.flags = r.flags.filter((x) => !/^not held|^still pushing/.test(x)); }
+    if (useKeys && r.letGoEarly) p.gOnly = true;
+    if (p.gOnly && (!useKeys || r.dir === "down" || r.letGoEarly)) { r.gOnly = true; r.flags = r.flags.filter((x) => !/^not held|^still pushing/.test(x)); }
     if (!useKeys && p.mode !== r.mode) r.flags.push(`plan says ${p.mode}, boost column says ${r.mode}`);
     if (ctl && DIRS.includes(r.dir) && !r.gOnly) { const exp = ctl[r.mode].speed[r.dir]; if (Math.abs(r.plateau - exp) / exp > 0.1) r.flags.push(`wall ${f(r.plateau)} is far from ${exp}: wrong label?`); }
     if (drops.has(k + 1)) r.flags.push(`pilot: ${drops.get(k + 1)}`);
