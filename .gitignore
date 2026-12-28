@@ -7,3 +7,10 @@ __pycache__/
 .cache/
 test-results/
 playwright-report/
+
+# Flight telemetry stays on the pilot's PC (docs/telemetry-flights.md): never commit recorder CSVs or the recorder
+Speed-Wall-Flight-*.csv
+telemetry/*.csv
+**/telemetry-raw/
+Speed-Wall-Recorder*.zip
+Speed-Wall-Recorder*.exe
