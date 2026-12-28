@@ -394,6 +394,7 @@ export function analyze(text, opt = {}) {
     const S = median(side), F = median(nose), B = median(tail), C = opt.cap ?? median(scmW);
     out.push(`- Measured side ${f(S)} m/s (median of ${side.length} side, up and down runs).`);
     out.push(`- (nose + tail) / 2 = ${Number.isFinite(F) && Number.isFinite(B) ? f((F + B) / 2) + ` m/s (${sgn((100 * ((F + B) / 2 - S)) / S)} %)` : "needs nose and tail runs"} · 1.75 × SCM = ${Number.isFinite(C) ? f(1.75 * C) + ` m/s (${sgn((100 * (1.75 * C - S)) / S)} %)` : "needs an SCM run or --cap"}.`);
+    if ([F, B, C].every(Number.isFinite)) { const m = Math.min((F + B) / 2, 1.75 * C); out.push(`- The lower of the two = ${f(m)} m/s (${sgn((100 * (m - S)) / S)} %): fits the Gladius, Hornet F7A Mk II and M80 flights of 2026-12-28.`); }
   }
 
   // misfires in the flying outside the runs (the final minute of normal flying)
