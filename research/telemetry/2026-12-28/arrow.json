@@ -1,0 +1,131 @@
+{
+  "ship": "ANVL_Arrow",
+  "script": "analyze-flight v1",
+  "units": "G",
+  "hz": 19.607843137254157,
+  "lag_ms": 0,
+  "values": {
+    "boost fwd": {
+      "n": 1,
+      "wall_mps": 514.38975,
+      "wall_spread": 0,
+      "full_g": 20.066294,
+      "g_spread": 0,
+      "ramp_s": 0.20400000000000063,
+      "g75_mps": 377.83398,
+      "g50_mps": 433.15775,
+      "g25_mps": 477.514,
+      "label": "measured"
+    },
+    "boost right": {
+      "n": 1,
+      "wall_mps": 390.09106,
+      "wall_spread": 0,
+      "full_g": 13.410707,
+      "g_spread": 0,
+      "ramp_s": 0.20700000000000074,
+      "g75_mps": 314.12067,
+      "g50_mps": 346.5896,
+      "g25_mps": 369.91165,
+      "label": "measured"
+    },
+    "boost up": {
+      "n": 1,
+      "wall_mps": 389.875445,
+      "wall_spread": 0,
+      "full_g": 13.402487,
+      "g_spread": 0,
+      "ramp_s": 0.25900000000000034,
+      "g75_mps": 312.54056,
+      "g50_mps": 345.47388,
+      "g25_mps": 369.21295,
+      "label": "measured"
+    },
+    "boost back": {
+      "n": 1,
+      "wall_mps": 264.99493,
+      "wall_spread": 0,
+      "full_g": 6.041465,
+      "g_spread": 0,
+      "ramp_s": 0.2079999999999984,
+      "g75_mps": 247.7725,
+      "g50_mps": 255.13899,
+      "g25_mps": 260.50882,
+      "label": "measured"
+    },
+    "scm fwd": {
+      "n": 1,
+      "wall_mps": 229,
+      "wall_spread": 0,
+      "full_g": 12.945997,
+      "g_spread": 0,
+      "ramp_s": 0.15699999999999648,
+      "g75_mps": 228.84071,
+      "g50_mps": 228.84071,
+      "g25_mps": 228.84071,
+      "label": "measured"
+    }
+  },
+  "runs": [
+    {
+      "label": "boost fwd",
+      "wall_mps": 514.38975,
+      "full_g": 20.066294,
+      "ramp_s": 0.20400000000000063,
+      "kept": true,
+      "flags": []
+    },
+    {
+      "label": "boost right",
+      "wall_mps": 390.09106,
+      "full_g": 13.410707,
+      "ramp_s": 0.20700000000000074,
+      "kept": true,
+      "flags": []
+    },
+    {
+      "label": "boost up",
+      "wall_mps": 389.875445,
+      "full_g": 13.402487,
+      "ramp_s": 0.25900000000000034,
+      "kept": true,
+      "flags": []
+    },
+    {
+      "label": "boost right",
+      "wall_mps": 389.90906,
+      "full_g": 13.410708,
+      "ramp_s": 0.15200000000000102,
+      "kept": false,
+      "flags": [
+        "boost cut at 390 m/s with the boost key held and the tank at 61 %: likely blackout"
+      ]
+    },
+    {
+      "label": "boost down",
+      "wall_mps": 237.094295,
+      "full_g": 6.799203,
+      "ramp_s": 0.15699999999999648,
+      "kept": false,
+      "flags": [
+        "boost cut at 275 m/s with the boost key held and the tank at 74 %: likely blackout"
+      ]
+    },
+    {
+      "label": "boost back",
+      "wall_mps": 264.99493,
+      "full_g": 6.041465,
+      "ramp_s": 0.2079999999999984,
+      "kept": true,
+      "flags": []
+    },
+    {
+      "label": "scm fwd",
+      "wall_mps": 229,
+      "full_g": 12.945997,
+      "ramp_s": 0.15699999999999648,
+      "kept": true,
+      "flags": []
+    }
+  ]
+}

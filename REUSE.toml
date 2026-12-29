@@ -13,6 +13,8 @@ path = [
   "packages/*/README.md",
   ".github/**", ".claude/**", "README.md", "CLAUDE.md", "PLAN.md", "CONTRIBUTING.md", "SECURITY.md", "NOTICE.md",
   "LICENSE", "LICENSE-DATA.md", "docs/adr/**", "docs/physics-fit.md", "docs/qa-*.md", "docs/flight-model-tests.md", "docs/HANDOFF.md", "docs/evasion-analysis.md", "docs/aim-model.md", "docs/coach-review-2026-10-09.md", "docs/ingame-test-scenarios.md", "docs/ship-comparison-plan.md", "docs/HANDOFF-REPLY.md", "docs/flight-model-findings.md", "docs/engagement-math.md", "tools/sc-flighttest/**",
+  "docs/telemetry-flights.md", "docs/telemetry-flight-checklist.md", "docs/telemetry-findings-2026-12-28.md", "docs/parked-research.md",
+  "data/ship-limits/README.md", "data/ship-limits/ship-limits.v1.schema.json",
 ]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 AdobeWan"
@@ -27,6 +29,20 @@ path = ["research/**", "docs/RESEARCH.md"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 AdobeWan"
 SPDX-License-Identifier = "CC-BY-4.0"
+
+# Ship limits data file: measured and model values CC BY 4.0, values labelled `wiki` CC BY-SA 4.0 (NOTICE.md).
+[[annotations]]
+path = "data/ship-limits/ship-limits.v1.json"
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2026 AdobeWan", "Star Citizen Wiki contributors (values labelled wiki)"]
+SPDX-License-Identifier = "CC-BY-4.0 AND CC-BY-SA-4.0"
+
+# Star Citizen Wiki API extract (NOTICE.md).
+[[annotations]]
+path = "research/telemetry/*/wiki-*.json"
+precedence = "override"
+SPDX-FileCopyrightText = "Star Citizen Wiki contributors"
+SPDX-License-Identifier = "CC-BY-SA-4.0"
 
 # The live alpha: one page with MIT code and CC BY data embedded.
 [[annotations]]
